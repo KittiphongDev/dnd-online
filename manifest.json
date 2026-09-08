@@ -1,6 +1,6 @@
 {
-  "name": "AI Dungeon Master",
-  "short_name": "AI DM",
+  "name": "D&D",
+  "short_name": "D&D",
   "description": "An AI-powered D&D adventure",
   "start_url": "./index.html",
   "display": "standalone",
