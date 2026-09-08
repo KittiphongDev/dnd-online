@@ -17,22 +17,27 @@
     --radius-lg: 20px;
     --shadow-card: 0 2px 12px rgba(0,0,0,0.4);
     --transition: 0.2s cubic-bezier(.4,0,.2,1);
-    --content-max: 700px;
+:root {
+    --safe-b: 0px;
+}
+@media (display-mode: standalone), (display-mode: fullscreen) {
+    :root {
+        --safe-b: env(safe-area-inset-bottom, 0px);
+    }
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html { height: 100%; }
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg-primary);
     color: var(--text-primary);
-    height: 100%; width: 100%; position: fixed;
+    min-height: 100dvh;
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
 }
 
-#app { display: flex; flex-direction: column; height: 100%; }
+#app { display: flex; flex-direction: column; height: 100dvh; position: relative; }
 
 /* === Header === */
 header {
@@ -65,8 +70,7 @@ main#main-content { flex: 1; position: relative; overflow: hidden; }
     display: flex; justify-content: space-around;
     background: rgba(22,22,24,0.9);
     border-top: 1px solid var(--border);
-    padding: 6px 0 4px;
-    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
+    padding: 6px 0 max(4px, var(--safe-b));
     position: fixed; bottom: 0; left: 0; width: 100%; z-index: 100;
     backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
 }
@@ -160,13 +164,13 @@ main#main-content { flex: 1; position: relative; overflow: hidden; }
 
 /* Setup Chat */
 #view-setup-chat { padding: 0; }
-#setup-chat-container { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 140px); -webkit-overflow-scrolling: touch; }
+#setup-chat-container { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: calc(var(--safe-b) + 140px); -webkit-overflow-scrolling: touch; }
 
 /* ============================================================
    CHAT / STORY VIEW
    ============================================================ */
 #view-story { padding: 0; }
-#chat-container { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 140px); -webkit-overflow-scrolling: touch; }
+#chat-container { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: calc(var(--safe-b) + 140px); -webkit-overflow-scrolling: touch; }
 
 .chat-message {
     margin-bottom: 12px; padding: 12px 16px;
@@ -192,7 +196,7 @@ main#main-content { flex: 1; position: relative; overflow: hidden; }
 .chat-message code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
 
 .input-area {
-    position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 55px); left: 0; width: 100%;
+    position: absolute; bottom: calc(var(--safe-b) + 55px); left: 0; width: 100%;
     display: flex; gap: 10px; padding: 10px 14px;
     background: rgba(22,22,24,0.95); border-top: 1px solid var(--border);
     backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
