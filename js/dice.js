@@ -27,12 +27,12 @@ const diceShapes = {
         { points: "100,190 10,100 100,100", fill: "url(#dg2)" },
         { points: "100,190 190,100 100,100", fill: "url(#dg1)" }
     ],
-    10: [ // Pentagonal trapezohedron (kite shape)
-        { points: "100,10 30,80 100,160 170,80", fill: "url(#dg1)" },
-        { points: "100,10 10,60 30,80", fill: "url(#dg2)" },
-        { points: "100,10 170,80 190,60", fill: "url(#dg1)" },
-        { points: "30,80 10,60 100,190 100,160", fill: "url(#dg2)" },
-        { points: "170,80 100,160 100,190 190,60", fill: "url(#dg1)" }
+    10: [ // Pentagonal trapezohedron (classic d10)
+        { points: "100,10 45,75 100,140 155,75", fill: "url(#dg1)" },
+        { points: "100,10 10,100 45,75", fill: "url(#dg2)" },
+        { points: "100,10 155,75 190,100", fill: "url(#dg1)" },
+        { points: "10,100 100,190 100,140 45,75", fill: "url(#dg2)" },
+        { points: "190,100 155,75 100,140 100,190", fill: "url(#dg1)" }
     ],
     12: [ // Dodecahedron (pentagon)
         { points: "100,55 143,86 126,136 74,136 57,86", fill: "url(#dg1)" },
