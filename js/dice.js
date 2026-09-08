@@ -27,12 +27,12 @@ const diceShapes = {
         { points: "100,190 10,100 100,100", fill: "url(#dg2)" },
         { points: "100,190 190,100 100,100", fill: "url(#dg1)" }
     ],
-    10: [ // Pentagonal trapezohedron (classic d10)
-        { points: "100,10 45,75 100,140 155,75", fill: "url(#dg1)" },
-        { points: "100,10 10,100 45,75", fill: "url(#dg2)" },
-        { points: "100,10 155,75 190,100", fill: "url(#dg1)" },
-        { points: "10,100 100,190 100,140 45,75", fill: "url(#dg2)" },
-        { points: "190,100 155,75 100,140 100,190", fill: "url(#dg1)" }
+    10: [ // Pentagonal trapezohedron (top-down radial symmetry)
+        { points: "100,100 73.6,63.6 100,10 126.4,63.6", fill: "url(#dg1)" },
+        { points: "100,100 126.4,63.6 185.6,72.1 142.8,113.9", fill: "url(#dg2)" },
+        { points: "100,100 142.8,113.9 152.9,172.8 100,145", fill: "url(#dg1)" },
+        { points: "100,100 100,145 47.1,172.8 57.2,113.9", fill: "url(#dg2)" },
+        { points: "100,100 57.2,113.9 14.4,72.1 73.6,63.6", fill: "url(#dg1)" }
     ],
     12: [ // Dodecahedron (pentagon)
         { points: "100,55 143,86 126,136 74,136 57,86", fill: "url(#dg1)" },

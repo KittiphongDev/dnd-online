@@ -282,18 +282,17 @@ main#main-content { flex: 1; position: relative; overflow: hidden; }
     display: flex; align-items: center; justify-content: center;
     position: relative;
 }
-.dice-poly { transition: transform 0.15s ease; }
+.dice-poly { transition: transform 0.15s ease; transform-origin: 50% 50%; }
 .dice-visual.rolling .dice-poly {
     animation: polyRoll 1s cubic-bezier(.2,.8,.3,1);
 }
 @keyframes polyRoll {
     0%   { transform: rotate(0deg) scale(1); }
-    15%  { transform: rotate(72deg) scale(0.85); }
-    30%  { transform: rotate(144deg) scale(1.05); }
-    45%  { transform: rotate(216deg) scale(0.9); }
-    60%  { transform: rotate(288deg) scale(1.1); }
-    75%  { transform: rotate(324deg) scale(0.95); }
-    100% { transform: rotate(360deg) scale(1); }
+    20%  { transform: rotate(215deg) scale(0.85); }
+    40%  { transform: rotate(430deg) scale(1.1); }
+    60%  { transform: rotate(645deg) scale(0.9); }
+    80%  { transform: rotate(860deg) scale(1.05); }
+    100% { transform: rotate(1080deg) scale(1); }
 }
 .dice-visual.rolling .dp-face {
     animation: facePulse 0.2s ease infinite alternate;
