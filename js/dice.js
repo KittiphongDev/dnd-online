@@ -12,60 +12,47 @@ class Dice {
 
 const diceShapes = {
     4: [ // Tetrahedron (triangle)
-        { points: "100,20 30,140 170,140", fill: "url(#dg1)" },
-        { points: "100,20 100,100 30,140", fill: "url(#dg2)" },
-        { points: "100,20 170,140 100,100", fill: "url(#dg1)" },
-        { points: "30,140 170,140 100,100", fill: "url(#dg2)" }
+        { points: "20,158 180,158 100,112", fill: "url(#dg1)" },
+        { points: "100,20 20,158 100,112", fill: "url(#dg2)" },
+        { points: "100,20 180,158 100,112", fill: "url(#dg1)" }
     ],
-    6: [ // Cube (square)
-        { points: "50,50 150,50 150,150 50,150", fill: "url(#dg1)" },
-        { points: "50,50 100,20 150,50", fill: "url(#dg2)" }, // top edge illusion
-        { points: "50,50 50,150 20,100 20,20", fill: "url(#dg2)" } // left edge illusion
+    6: [ // Cube (square/hexagon)
+        { points: "100,100 30.7,60 100,20 169.3,60", fill: "url(#dg1)" },
+        { points: "100,100 30.7,60 30.7,140 100,180", fill: "url(#dg2)" },
+        { points: "100,100 100,180 169.3,140 169.3,60", fill: "url(#dg1)" }
     ],
     8: [ // Octahedron (diamond)
-        { points: "100,10 40,100 100,190 160,100", fill: "url(#dg1)" }, // base shape
-        { points: "100,10 40,100 100,100", fill: "url(#dg2)" },
-        { points: "100,10 160,100 100,100", fill: "url(#dg1)" },
-        { points: "100,190 40,100 100,100", fill: "url(#dg1)" },
-        { points: "100,190 160,100 100,100", fill: "url(#dg2)" }
+        { points: "100,10 10,100 100,100", fill: "url(#dg1)" },
+        { points: "100,10 190,100 100,100", fill: "url(#dg2)" },
+        { points: "100,190 10,100 100,100", fill: "url(#dg2)" },
+        { points: "100,190 190,100 100,100", fill: "url(#dg1)" }
     ],
     10: [ // Pentagonal trapezohedron (kite shape)
-        { points: "100,10 40,80 100,190 160,80", fill: "url(#dg1)" }, // base
-        { points: "100,10 40,80 100,100", fill: "url(#dg2)" },
-        { points: "100,10 160,80 100,100", fill: "url(#dg1)" },
-        { points: "100,190 40,80 100,100", fill: "url(#dg1)" },
-        { points: "100,190 160,80 100,100", fill: "url(#dg2)" }
+        { points: "100,20 35,80 100,155 165,80", fill: "url(#dg1)" },
+        { points: "100,20 50,10 10,120 35,80", fill: "url(#dg2)" },
+        { points: "100,20 165,80 190,120 150,10", fill: "url(#dg1)" },
+        { points: "35,80 10,120 100,190 100,155", fill: "url(#dg1)" },
+        { points: "165,80 100,155 100,190 190,120", fill: "url(#dg2)" }
     ],
     12: [ // Dodecahedron (pentagon)
-        { points: "100,30 35,75 60,155 140,155 165,75", fill: "url(#dg1)" }, // outer
-        { points: "100,60 65,85 80,125 120,125 135,85", fill: "url(#dg2)" }, // inner
-        { points: "100,30 100,60 65,85 35,75", fill: "url(#dg1)" },
-        { points: "35,75 65,85 80,125 60,155", fill: "url(#dg2)" },
-        { points: "60,155 80,125 120,125 140,155", fill: "url(#dg1)" },
-        { points: "140,155 120,125 135,85 165,75", fill: "url(#dg2)" },
-        { points: "165,75 135,85 100,60 100,30", fill: "url(#dg1)" }
+        { points: "100,55 143,86 126,136 74,136 57,86", fill: "url(#dg1)" },
+        { points: "100,55 100,10 186,72 143,86", fill: "url(#dg2)" },
+        { points: "143,86 186,72 153,173 126,136", fill: "url(#dg1)" },
+        { points: "126,136 153,173 47,173 74,136", fill: "url(#dg2)" },
+        { points: "74,136 47,173 14,72 57,86", fill: "url(#dg1)" },
+        { points: "57,86 14,72 100,10 100,55", fill: "url(#dg2)" }
     ],
-    20: [ // Icosahedron (hexagon-like)
-        { points: "100,10 170,55 130,55", fill: "url(#dg1)" },
-        { points: "100,10 70,55 130,55", fill: "url(#dg2)" },
-        { points: "100,10 30,55 70,55", fill: "url(#dg1)" },
-        { points: "30,55 70,55 50,100", fill: "url(#dg2)" },
-        { points: "70,55 130,55 100,100", fill: "url(#dg1)" },
-        { points: "130,55 170,55 150,100", fill: "url(#dg2)" },
-        { points: "50,100 70,55 100,100", fill: "url(#dg2)" },
-        { points: "150,100 130,55 100,100", fill: "url(#dg1)" },
-        { points: "30,55 50,100 30,100", fill: "url(#dg1)" },
-        { points: "170,55 150,100 170,100", fill: "url(#dg2)" },
-        { points: "30,100 50,100 50,145", fill: "url(#dg2)" },
-        { points: "50,100 100,100 70,145", fill: "url(#dg1)" },
-        { points: "100,100 150,100 130,145", fill: "url(#dg2)" },
-        { points: "150,100 170,100 150,145", fill: "url(#dg1)" },
-        { points: "50,145 70,145 50,100", fill: "url(#dg1)" },
-        { points: "70,145 130,145 100,100", fill: "url(#dg2)" },
-        { points: "130,145 150,145 150,100", fill: "url(#dg1)" },
-        { points: "50,145 100,190 70,145", fill: "url(#dg2)" },
-        { points: "70,145 130,145 100,190", fill: "url(#dg1)" },
-        { points: "130,145 150,145 100,190", fill: "url(#dg2)" }
+    20: [ // Icosahedron
+        { points: "50,70 150,70 100,155", fill: "url(#dg1)" },
+        { points: "100,10 150,70 50,70", fill: "url(#dg2)" },
+        { points: "100,10 180,55 150,70", fill: "url(#dg1)" },
+        { points: "180,55 180,145 150,70", fill: "url(#dg2)" },
+        { points: "180,145 100,155 150,70", fill: "url(#dg1)" },
+        { points: "180,145 100,190 100,155", fill: "url(#dg2)" },
+        { points: "100,190 20,145 100,155", fill: "url(#dg1)" },
+        { points: "20,145 50,70 100,155", fill: "url(#dg2)" },
+        { points: "20,145 20,55 50,70", fill: "url(#dg1)" },
+        { points: "20,55 100,10 50,70", fill: "url(#dg2)" }
     ]
 };
 
