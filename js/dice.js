@@ -27,12 +27,13 @@ const diceShapes = {
         { points: "100,190 10,100 100,100", fill: "url(#dg2)" },
         { points: "100,190 190,100 100,100", fill: "url(#dg1)" }
     ],
-    10: [ // Pentagonal trapezohedron (top-down radial symmetry)
-        { points: "100,100 73.6,63.6 100,10 126.4,63.6", fill: "url(#dg1)" },
-        { points: "100,100 126.4,63.6 185.6,72.1 142.8,113.9", fill: "url(#dg2)" },
-        { points: "100,100 142.8,113.9 152.9,172.8 100,145", fill: "url(#dg1)" },
-        { points: "100,100 100,145 47.1,172.8 57.2,113.9", fill: "url(#dg2)" },
-        { points: "100,100 57.2,113.9 14.4,72.1 73.6,63.6", fill: "url(#dg1)" }
+    10: [ // Pentagonal trapezohedron (inner/outer style like D12)
+        { points: "100,10 30,100 100,190 170,100", fill: "url(#dg1)" }, // outer base
+        { points: "100,40 60,100 100,160 140,100", fill: "url(#dg2)" }, // inner kite
+        { points: "100,10 100,40 60,100 30,100", fill: "url(#dg1)" }, // top-left
+        { points: "30,100 60,100 100,160 100,190", fill: "url(#dg2)" }, // bot-left
+        { points: "100,190 100,160 140,100 170,100", fill: "url(#dg1)" }, // bot-right
+        { points: "170,100 140,100 100,40 100,10", fill: "url(#dg2)" } // top-right
     ],
     12: [ // Dodecahedron (pentagon)
         { points: "100,55 143,86 126,136 74,136 57,86", fill: "url(#dg1)" },
