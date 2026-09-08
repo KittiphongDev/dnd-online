@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title data-i18n="app-title">AI Dungeon Master</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0d0d0d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="assets/icon.png">
+    <link rel="stylesheet" href="styles/main.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header>
+            <div class="header-inner">
+                <svg class="header-logo" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/><polyline points="2 15.5 12 8.5 22 15.5"/></svg>
+                <h1 data-i18n="app-title">AI Dungeon Master</h1>
+            </div>
+        </header>
+
+        <main id="main-content">
+
+            <!-- HOME / LOBBY VIEW -->
+            <section id="view-home" class="view active">
+                <div class="home-container">
+                    <div class="home-hero">
+                        <svg class="home-icon" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/><polyline points="2 15.5 12 8.5 22 15.5"/></svg>
+                        <h2 data-i18n="app-title">AI Dungeon Master</h2>
+                        <p class="home-subtitle" data-i18n="home-subtitle">การผจญภัยของคุณรอคอยอยู่</p>
+                    </div>
+
+                    <!-- Character Status -->
+                    <div class="home-card" id="home-char-card">
+                        <div class="home-card-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        <div class="home-card-body">
+                            <span class="home-card-label" data-i18n="home-char-label">ตัวละคร</span>
+                            <span class="home-card-value" id="home-char-name" data-i18n="home-no-char">ยังไม่ได้สร้าง</span>
+                        </div>
+                        <svg class="home-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+
+                    <!-- Adventure Status -->
+                    <div class="home-card" id="home-adventure-card" style="display:none;">
+                        <div class="home-card-icon adventure">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                        </div>
+                        <div class="home-card-body">
+                            <span class="home-card-label" data-i18n="home-adventure-active">การผจญภัยกำลังดำเนินอยู่</span>
+                            <span class="home-card-value" id="home-adventure-name"></span>
+                        </div>
+                        <svg class="home-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+
+                    <div class="home-actions">
+                        <button class="btn-primary btn-lg" id="btn-start-adventure">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span data-i18n="btn-start-adventure">เริ่มการผจญภัยใหม่</span>
+                        </button>
+                        <button class="btn-secondary btn-lg" id="btn-continue-adventure" style="display:none;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+                            <span data-i18n="btn-continue-adventure">เล่นต่อ</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CHARACTER SETUP VIEW -->
+            <section id="view-setup" class="view">
+                <div class="setup-container">
+                    <h2 data-i18n="setup-title">สร้างตัวละคร</h2>
+                    <p class="setup-desc" data-i18n="setup-desc">เลือกวิธีสร้างตัวละครของคุณ</p>
+
+                    <button class="setup-option" id="btn-setup-chat">
+                        <div class="setup-option-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        </div>
+                        <div class="setup-option-text">
+                            <strong data-i18n="setup-chat-title">สนทนากับ DM</strong>
+                            <span data-i18n="setup-chat-desc">ตอบคำถามเพื่อสร้างตัวละครที่เหมาะกับคุณ</span>
+                        </div>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+
+                    <button class="setup-option" id="btn-setup-random">
+                        <div class="setup-option-icon random">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg>
+                        </div>
+                        <div class="setup-option-text">
+                            <strong data-i18n="setup-random-title">สุ่มตัวละคร</strong>
+                            <span data-i18n="setup-random-desc">สร้างตัวละครแบบสุ่มทันที พร้อมค่าสถานะและคลาส</span>
+                        </div>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+
+                    <button class="btn-ghost" id="btn-setup-back">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                        <span data-i18n="btn-back">กลับ</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- CHARACTER CHAT SETUP VIEW -->
+            <section id="view-setup-chat" class="view">
+                <div id="setup-chat-container">
+                    <div id="setup-chat-log"></div>
+                </div>
+                <div class="input-area">
+                    <input type="text" id="setup-chat-input" data-i18n="input-placeholder" placeholder="คุณจะทำอะไร?" autocomplete="off">
+                    <button id="btn-setup-chat-send" aria-label="Send">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- STORY VIEW -->
+            <section id="view-story" class="view">
+                <div id="chat-container">
+                    <div id="chat-log"></div>
+                </div>
+                <div class="input-area">
+                    <input type="text" id="user-input" data-i18n="input-placeholder" placeholder="คุณจะทำอะไร?" autocomplete="off">
+                    <button id="btn-send" aria-label="Send">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- CHARACTER VIEW -->
+            <section id="view-character" class="view">
+                <div class="char-sheet">
+                    <div class="char-portrait">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="char-header">
+                        <div class="info-group">
+                            <label data-i18n="char-name">ชื่อ</label>
+                            <input type="text" id="char-name" class="char-input">
+                        </div>
+                        <div class="char-info-row">
+                            <div class="info-group">
+                                <label data-i18n="char-class">คลาส</label>
+                                <input type="text" id="char-class" class="char-input">
+                            </div>
+                            <div class="info-group">
+                                <label data-i18n="char-level">เลเวล</label>
+                                <input type="number" id="char-level" class="char-input" value="1">
+                            </div>
+                        </div>
+                        <div class="hp-bar-container">
+                            <label data-i18n="char-hp">พลังชีวิต (HP)</label>
+                            <div class="hp-row">
+                                <input type="number" id="char-hp" class="char-input hp-input" value="10">
+                                <div class="hp-bar"><div class="hp-fill" id="hp-fill"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <h3 data-i18n="char-stats">ค่าสถานะ</h3>
+                    <div class="stats-grid">
+                        <div class="stat-box"><label data-i18n="stat-str">STR</label><input type="number" id="stat-str" value="10"><span class="modifier" id="mod-str">+0</span></div>
+                        <div class="stat-box"><label data-i18n="stat-dex">DEX</label><input type="number" id="stat-dex" value="10"><span class="modifier" id="mod-dex">+0</span></div>
+                        <div class="stat-box"><label data-i18n="stat-con">CON</label><input type="number" id="stat-con" value="10"><span class="modifier" id="mod-con">+0</span></div>
+                        <div class="stat-box"><label data-i18n="stat-int">INT</label><input type="number" id="stat-int" value="10"><span class="modifier" id="mod-int">+0</span></div>
+                        <div class="stat-box"><label data-i18n="stat-wis">WIS</label><input type="number" id="stat-wis" value="10"><span class="modifier" id="mod-wis">+0</span></div>
+                        <div class="stat-box"><label data-i18n="stat-cha">CHA</label><input type="number" id="stat-cha" value="10"><span class="modifier" id="mod-cha">+0</span></div>
+                    </div>
+                    <button id="btn-save-char" class="btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        <span data-i18n="btn-save">บันทึก</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- DICE VIEW -->
+            <section id="view-dice" class="view">
+                <div class="dice-scene-wrapper">
+                    <div class="dice-visual" id="dice-visual">
+                        <svg class="dice-poly" id="dice-poly" viewBox="0 0 200 200" width="180" height="180">
+                            <defs>
+                                <linearGradient id="dg1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#2a2a30"/>
+                                    <stop offset="100%" stop-color="#18181c"/>
+                                </linearGradient>
+                                <linearGradient id="dg2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#222228"/>
+                                    <stop offset="100%" stop-color="#141418"/>
+                                </linearGradient>
+                                <filter id="glow">
+                                    <feGaussianBlur stdDeviation="3" result="blur"/>
+                                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                                </filter>
+                            </defs>
+                            <!-- d20 icosahedron flat projection -->
+                            <polygon class="dp-face f1" points="100,10 170,55 130,55" fill="url(#dg1)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f2" points="100,10 70,55 130,55" fill="url(#dg2)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f3" points="100,10 30,55 70,55" fill="url(#dg1)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f4" points="30,55 70,55 50,100" fill="url(#dg2)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f5" points="70,55 130,55 100,100" fill="url(#dg1)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f6" points="130,55 170,55 150,100" fill="url(#dg2)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f7" points="50,100 70,55 100,100" fill="url(#dg2)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f8" points="150,100 130,55 100,100" fill="url(#dg1)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f9" points="30,55 50,100 30,100" fill="url(#dg1)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f10" points="170,55 150,100 170,100" fill="url(#dg2)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f11" points="30,100 50,100 50,145" fill="url(#dg2)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f12" points="50,100 100,100 70,145" fill="url(#dg1)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f13" points="100,100 150,100 130,145" fill="url(#dg2)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f14" points="150,100 170,100 150,145" fill="url(#dg1)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f15" points="50,145 70,145 50,100" fill="url(#dg1)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f16" points="70,145 130,145 100,100" fill="url(#dg2)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f17" points="130,145 150,145 150,100" fill="url(#dg1)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f18" points="50,145 100,190 70,145" fill="url(#dg2)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f19" points="70,145 130,145 100,190" fill="url(#dg1)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <polygon class="dp-face f20" points="130,145 150,145 100,190" fill="url(#dg2)" stroke="rgba(192,57,43,0.3)" stroke-width="1.5"/>
+                            <!-- Center number -->
+                            <text x="100" y="108" text-anchor="middle" dominant-baseline="middle" fill="#c0392b" font-size="36" font-weight="800" filter="url(#glow)" id="dice-center-num">20</text>
+                        </svg>
+                    </div>
+                    <div class="dice-result-display">
+                        <span class="dice-result-label" id="dice-type-label">d20</span>
+                        <span class="dice-result-value" id="dice-result">–</span>
+                    </div>
+                </div>
+                <div class="dice-selector">
+                    <button class="dice-chip" data-sides="4">d4</button>
+                    <button class="dice-chip" data-sides="6">d6</button>
+                    <button class="dice-chip" data-sides="8">d8</button>
+                    <button class="dice-chip" data-sides="10">d10</button>
+                    <button class="dice-chip" data-sides="12">d12</button>
+                    <button class="dice-chip active" data-sides="20">d20</button>
+                </div>
+                <button class="btn-roll" id="btn-roll">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg>
+                    <span data-i18n="dice-title">ทอยลูกเต๋า</span>
+                </button>
+            </section>
+
+            <!-- SETTINGS VIEW -->
+            <section id="view-settings" class="view">
+                <h2 data-i18n="settings-title">การตั้งค่า</h2>
+                <div class="settings-card">
+                    <div class="settings-row">
+                        <div class="settings-row-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+                        <div class="settings-row-content">
+                            <label data-i18n="lang-label">ภาษา:</label>
+                            <select id="lang-select"><option value="th" data-i18n="lang-th">ภาษาไทย</option><option value="en" data-i18n="lang-en">English</option></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-card">
+                    <div class="settings-row">
+                        <div class="settings-row-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+                        <div class="settings-row-content">
+                            <label data-i18n="api-key-label">Gemini API Key:</label>
+                            <input type="password" id="api-key-input" class="char-input" placeholder="AIza...">
+                        </div>
+                    </div>
+                </div>
+                <button id="btn-save-settings" class="btn-primary" style="margin-top:20px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    <span data-i18n="btn-save">บันทึก</span>
+                </button>
+                <div class="settings-card danger" style="margin-top:30px;">
+                    <button id="btn-reset" class="btn-danger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        <span data-i18n="btn-reset">เริ่มเกมใหม่ / ลบข้อมูล</span>
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" data-target="view-home">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span data-i18n="nav-home">หน้าหลัก</span>
+            </button>
+            <button class="nav-btn" data-target="view-story">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span data-i18n="nav-story">เนื้อเรื่อง</span>
+            </button>
+            <button class="nav-btn" data-target="view-character">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6"/><path d="M23 11h-6"/></svg>
+                <span data-i18n="nav-character">ตัวละคร</span>
+            </button>
+            <button class="nav-btn" data-target="view-dice">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg>
+                <span data-i18n="nav-dice">ทอยลูกเต๋า</span>
+            </button>
+            <button class="nav-btn" data-target="view-settings">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span data-i18n="nav-settings">ตั้งค่า</span>
+            </button>
+        </nav>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/character.js"></script>
+    <script src="js/dice.js"></script>
+    <script src="js/ai.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
