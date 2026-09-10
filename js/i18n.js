@@ -91,6 +91,9 @@ Suggest improvements for stats allocation, recommend feats or spells, and give p
         'stat-roll': '4d6 Drop Lowest',
         'stat-pointbuy': 'Point Buy',
         'btn-ai-opt': 'Ask AI to Optimize',
+        'settings-data-management': 'Data Management',
+        'btn-export': 'Export Save Data',
+        'btn-import': 'Import Save Data',
         'ai-opt-title': 'AI Character Optimizer',
         'btn-debug': 'Debug Screen'
     },
@@ -186,6 +189,9 @@ Suggest improvements for stats allocation, recommend feats or spells, and give p
         'stat-roll': 'ทอย 4d6 ทิ้งค่าน้อยสุด',
         'stat-pointbuy': 'ซื้อแต้ม',
         'btn-ai-opt': 'ให้ AI ช่วยปรับแต่ง',
+        'settings-data-management': 'จัดการข้อมูล',
+        'btn-export': 'บันทึกข้อมูลลงเครื่อง (Export)',
+        'btn-import': 'โหลดข้อมูลจากเครื่อง (Import)',
         'ai-opt-title': 'ผู้ช่วย AI ปรับแต่งตัวละคร',
         'btn-debug': 'หน้าต่าง Debug'
     }

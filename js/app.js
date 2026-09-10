@@ -653,6 +653,62 @@ document.addEventListener('DOMContentLoaded', () => {
         updateDebugInfo();
     });
 
+    // === EXPORT / IMPORT ===
+    document.getElementById('btn-export-save')?.addEventListener('click', () => {
+        const data = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key.startsWith('dnd_')) {
+                data[key] = localStorage.getItem(key);
+            }
+        }
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `dnd_save_${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(i18n.currentLang === 'en' ? 'Data exported successfully!' : 'ส่งออกข้อมูลสำเร็จ!');
+    });
+
+    const inputImport = document.getElementById('input-import-file');
+    document.getElementById('btn-import-save')?.addEventListener('click', () => {
+        inputImport?.click();
+    });
+
+    inputImport?.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            try {
+                const data = JSON.parse(event.target.result);
+                let imported = 0;
+                for (const key in data) {
+                    if (key.startsWith('dnd_')) {
+                        localStorage.setItem(key, data[key]);
+                        imported++;
+                    }
+                }
+                if (imported > 0) {
+                    showToast(i18n.currentLang === 'en' ? 'Data imported! Reloading...' : 'นำเข้าข้อมูลสำเร็จ! กำลังโหลดใหม่...');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showToast(i18n.currentLang === 'en' ? 'No valid save data found.' : 'ไม่พบข้อมูลที่ถูกต้อง');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast(i18n.currentLang === 'en' ? 'Error parsing save file.' : 'เกิดข้อผิดพลาดในการอ่านไฟล์');
+            }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+    });
+
     // === SETTINGS ===
     document.getElementById('btn-save-settings').addEventListener('click', () => {
         const newLang = document.getElementById('lang-select').value;
