@@ -27,13 +27,13 @@ const diceShapes = {
         { points: "100,190 10,100 100,100", fill: "url(#dg2)" },
         { points: "100,190 190,100 100,100", fill: "url(#dg1)" }
     ],
-    10: [ // Pentagonal trapezohedron (inner/outer style like D12)
-        { points: "100,10 30,100 100,190 170,100", fill: "url(#dg1)" }, // outer base
-        { points: "100,40 60,100 100,160 140,100", fill: "url(#dg2)" }, // inner kite
-        { points: "100,10 100,40 60,100 30,100", fill: "url(#dg1)" }, // top-left
-        { points: "30,100 60,100 100,160 100,190", fill: "url(#dg2)" }, // bot-left
-        { points: "100,190 100,160 140,100 170,100", fill: "url(#dg1)" }, // bot-right
-        { points: "170,100 140,100 100,40 100,10", fill: "url(#dg2)" } // top-right
+    10: [ // Pentagonal trapezohedron
+        { points: "100,10 30,100 100,190 170,100", fill: "url(#dg1)" },
+        { points: "100,40 60,100 100,160 140,100", fill: "url(#dg2)" },
+        { points: "100,10 100,40 60,100 30,100", fill: "url(#dg1)" },
+        { points: "30,100 60,100 100,160 100,190", fill: "url(#dg2)" },
+        { points: "100,190 100,160 140,100 170,100", fill: "url(#dg1)" },
+        { points: "170,100 140,100 100,40 100,10", fill: "url(#dg2)" }
     ],
     12: [ // Dodecahedron (pentagon)
         { points: "100,55 143,86 126,136 74,136 57,86", fill: "url(#dg1)" },
@@ -65,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const centerNum = document.getElementById('dice-center-num');
     const btnRoll = document.getElementById('btn-roll');
     const facesContainer = document.getElementById('dice-faces-container');
+    const rollBanner = document.getElementById('dice-roll-banner');
 
     let selectedSides = 20;
     let isRolling = false;
@@ -81,14 +82,47 @@ document.addEventListener('DOMContentLoaded', () => {
             poly.setAttribute('class', `dp-face f${index+1}`);
             facesContainer.appendChild(poly);
         });
-        // Adjust center number position for certain shapes if needed
         if (sides === 4) {
-            centerNum.setAttribute('y', '115'); // lower a bit for d4 triangle
+            centerNum.setAttribute('y', '115');
         } else {
-            centerNum.setAttribute('y', '108'); // default center
+            centerNum.setAttribute('y', '108');
         }
-        centerNum.textContent = sides; // Show max number as default
+        centerNum.textContent = sides;
     }
+
+    // Public method: programmatically select a die type
+    window.DiceUI = {
+        selectDie(sides) {
+            diceChips.forEach(c => {
+                const s = parseInt(c.getAttribute('data-sides'));
+                c.classList.toggle('active', s === sides);
+            });
+            selectedSides = sides;
+            typeLabel.textContent = 'd' + sides;
+            renderDiceShape(sides);
+            resultDisplay.textContent = '-';
+        },
+
+        updateBanner() {
+            if (!rollBanner) return;
+            if (gameState.hasPendingRoll()) {
+                const pending = gameState.data.pendingRoll;
+                const lang = i18n.currentLang;
+                let text;
+                if (lang === 'en') {
+                    text = `Rolling for: ${pending.context || 'Check'}`;
+                    if (pending.dc) text += ` (DC ${pending.dc})`;
+                } else {
+                    text = `ทอยสำหรับ: ${pending.context || 'เช็ค'}`;
+                    if (pending.dc) text += ` (DC ${pending.dc})`;
+                }
+                rollBanner.textContent = text;
+                rollBanner.style.display = 'block';
+            } else {
+                rollBanner.style.display = 'none';
+            }
+        }
+    };
 
     diceChips.forEach(chip => {
         chip.addEventListener('click', () => {
@@ -107,6 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
         isRolling = true;
 
         const result = Dice.roll(selectedSides);
+        const hasPending = gameState.hasPendingRoll();
 
         // Start visual animation
         diceVisual.classList.add('rolling');
@@ -143,6 +178,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             isRolling = false;
+
+            // If there's a pending roll from the story, fire event and auto-return
+            if (hasPending) {
+                const event = new CustomEvent('dice-result', {
+                    detail: { result, sides: selectedSides }
+                });
+                document.dispatchEvent(event);
+
+                // Auto-return to story after a short delay
+                setTimeout(() => {
+                    if (rollBanner) rollBanner.style.display = 'none';
+                }, 1500);
+            }
         }, 1100);
     }
 

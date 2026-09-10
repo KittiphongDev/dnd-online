@@ -4,7 +4,7 @@ class AI {
         this.history = Storage.load('dnd_chat_history', []);
         this.setupHistory = []; // separate history for char creation chat
         this.adventureActive = Storage.load('dnd_adventure_active', false);
-        this.apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=';
+        this.apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=';
     }
 
     setApiKey(key) {
@@ -12,14 +12,17 @@ class AI {
         Storage.save('dnd_api_key', key);
     }
 
-    async _call(systemPrompt, history) {
+    async _call(systemPrompt, history, config = {}) {
         if (!this.apiKey) {
             return { ok: false, text: 'API Key is missing. Please set it in Settings.' };
         }
         const payload = {
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: history,
-            generationConfig: { temperature: 0.8, maxOutputTokens: 800 }
+            generationConfig: {
+                temperature: config.temperature || 0.8,
+                maxOutputTokens: config.maxOutputTokens || 1200
+            }
         };
         try {
             const res = await fetch(this.apiUrl + this.apiKey, {
@@ -39,17 +42,20 @@ class AI {
         }
     }
 
+    // Build the full system prompt with game state
+    _buildSystemPrompt() {
+        const basePrompt = i18n.get('system-prompt-base');
+        const langPrompt = i18n.get('system-prompt-lang');
+        const stateSnapshot = gameState.getPromptSnapshot();
+        return `${basePrompt}\n\n${stateSnapshot}\n\n${langPrompt}`;
+    }
+
     // Main adventure chat
     async sendMessage(userInput) {
         this.history.push({ role: 'user', parts: [{ text: userInput }] });
+        gameState.incrementTurn();
 
-        const charData = Storage.load('dnd_character', null);
-        let charContext = '';
-        if (charData && charData.name) {
-            charContext = `\nThe player's character: Name=${charData.name}, Class=${charData.class}, Level=${charData.level}, HP=${charData.hp}, STR=${charData.stats.str}, DEX=${charData.stats.dex}, CON=${charData.stats.con}, INT=${charData.stats.int}, WIS=${charData.stats.wis}, CHA=${charData.stats.cha}.\n`;
-        }
-
-        const sysPrompt = i18n.get('system-prompt-base') + '\n' + charContext + '\n' + i18n.get('system-prompt-lang');
+        const sysPrompt = this._buildSystemPrompt();
         const result = await this._call(sysPrompt, this.history);
 
         if (result.ok) {
@@ -59,6 +65,36 @@ class AI {
             this.history.pop();
         }
         return result.text;
+    }
+
+    // Send dice result back to the AI
+    async sendDiceResult(dieType, result, modifier, modifierName, totalResult, dc, context) {
+        const lang = i18n.currentLang;
+        let message;
+        if (lang === 'en') {
+            message = `🎲 I rolled a d${dieType} and got ${result}`;
+            if (modifier !== 0) {
+                message += ` (${modifier >= 0 ? '+' : ''}${modifier} ${modifierName.toUpperCase()} = ${totalResult})`;
+            }
+            if (dc) {
+                message += ` vs DC ${dc}`;
+            }
+            if (context) {
+                message += ` for ${context}`;
+            }
+        } else {
+            message = `🎲 ทอย d${dieType} ได้ ${result}`;
+            if (modifier !== 0) {
+                message += ` (${modifier >= 0 ? '+' : ''}${modifier} ${modifierName.toUpperCase()} = ${totalResult})`;
+            }
+            if (dc) {
+                message += ` เทียบ DC ${dc}`;
+            }
+            if (context) {
+                message += ` สำหรับ ${context}`;
+            }
+        }
+        return await this.sendMessage(message);
     }
 
     // Character setup chat
@@ -76,12 +112,8 @@ class AI {
 
     // Generate adventure hook
     async generateAdventure() {
-        const charData = Storage.load('dnd_character', null);
-        let charContext = '';
-        if (charData && charData.name) {
-            charContext = `\nThe player's character: Name=${charData.name}, Class=${charData.class}, Level=${charData.level}.\n`;
-        }
-        const sysPrompt = i18n.get('system-prompt-adventure') + '\n' + charContext + '\n' + i18n.get('system-prompt-lang');
+        const stateSnapshot = gameState.getPromptSnapshot();
+        const sysPrompt = i18n.get('system-prompt-adventure') + '\n' + stateSnapshot + '\n' + i18n.get('system-prompt-lang');
         const tempHistory = [{ role: 'user', parts: [{ text: 'Begin the adventure.' }] }];
         const result = await this._call(sysPrompt, tempHistory);
 

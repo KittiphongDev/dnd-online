@@ -14,6 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
             b.classList.toggle('active', b.getAttribute('data-target') === viewId);
         });
         views.forEach(v => v.classList.toggle('active', v.id === viewId));
+
+        // Update dice banner when entering dice view
+        if (viewId === 'view-dice' && window.DiceUI) {
+            window.DiceUI.updateBanner();
+        }
     }
 
     navBtns.forEach(btn => {
@@ -22,6 +27,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // === i18n ===
     i18n.updateDOM();
+
+    // === SYNC GAMESTATE FROM CHARACTER ===
+    gameState.syncFromCharacter(character.data);
 
     // === LOAD CHARACTER ===
     function loadCharToUI() {
@@ -59,9 +67,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateHPBar() {
         const hp = parseInt(document.getElementById('char-hp').value) || 0;
         const fill = document.getElementById('hp-fill');
-        if (hp > 20) { fill.style.width = '100%'; fill.style.background = 'linear-gradient(90deg,#27ae60,#2ecc71)'; }
-        else if (hp > 10) { fill.style.width = '75%'; fill.style.background = 'linear-gradient(90deg,#f39c12,#f1c40f)'; }
-        else if (hp > 0) { fill.style.width = '35%'; fill.style.background = 'linear-gradient(90deg,#e74c3c,#c0392b)'; }
+        const maxHp = gameState.data.character.maxHp || 20;
+        const pct = Math.min(100, Math.max(0, (hp / maxHp) * 100));
+
+        fill.style.width = pct + '%';
+        if (pct > 60) { fill.style.background = 'linear-gradient(90deg,#27ae60,#2ecc71)'; }
+        else if (pct > 30) { fill.style.background = 'linear-gradient(90deg,#f39c12,#f1c40f)'; }
+        else if (pct > 0) { fill.style.background = 'linear-gradient(90deg,#e74c3c,#c0392b)'; }
         else { fill.style.width = '0%'; }
     }
     document.getElementById('char-hp').addEventListener('input', updateHPBar);
@@ -96,13 +108,108 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderMessage(log, role, text) {
         const div = document.createElement('div');
         div.className = `chat-message ${role === 'user' ? 'user' : 'ai'}`;
+
+        // Clean hidden tags from display text
+        let displayText = text;
+        displayText = displayText.replace(/<!--ROLL_INFO:.*?-->/gs, '');
+        displayText = displayText.replace(/<!--STATE_UPDATE:.*?-->/gs, '');
+
         if (role === 'ai' && typeof marked !== 'undefined') {
-            div.innerHTML = marked.parse(text);
+            div.innerHTML = marked.parse(displayText.trim());
         } else {
-            div.innerText = text;
+            div.innerText = displayText.trim();
         }
+
+        // If AI message, check for dice roll request and inject button
+        if (role === 'ai') {
+            const rollMatch = text.match(/<!--ROLL_INFO:(.*?)-->/s);
+            if (rollMatch) {
+                try {
+                    const rollInfo = JSON.parse(rollMatch[1]);
+                    const diceBtn = createDiceButton(rollInfo);
+                    div.appendChild(diceBtn);
+                } catch (e) {
+                    console.warn('Failed to parse ROLL_INFO:', e);
+                }
+            }
+        }
+
         log.appendChild(div);
         log.parentElement.scrollTop = log.parentElement.scrollHeight;
+    }
+
+    // === DICE BUTTON IN CHAT ===
+    function createDiceButton(rollInfo) {
+        const btn = document.createElement('button');
+        btn.className = 'chat-dice-btn';
+
+        const dieType = rollInfo.die || 'd20';
+        const sides = parseInt(dieType.replace('d', '')) || 20;
+        const context = rollInfo.context || '';
+        const lang = i18n.currentLang;
+
+        btn.innerHTML = `<span class="dice-btn-icon">🎲</span> <span class="dice-btn-text">${lang === 'en' ? 'Roll' : 'ทอย'} ${dieType}</span>`;
+
+        btn.addEventListener('click', () => {
+            // Store the pending roll info
+            gameState.setPendingRoll(
+                sides,
+                rollInfo.skill || '',
+                rollInfo.dc || 0,
+                context
+            );
+
+            // Navigate to dice page and pre-select the die
+            showView('view-dice');
+            if (window.DiceUI) {
+                window.DiceUI.selectDie(sides);
+                window.DiceUI.updateBanner();
+            }
+
+            // Disable the button after clicking
+            btn.disabled = true;
+            btn.classList.add('used');
+            btn.innerHTML = `<span class="dice-btn-icon">🎲</span> <span class="dice-btn-text">${lang === 'en' ? 'Rolling...' : 'กำลังทอย...'}</span>`;
+        });
+
+        return btn;
+    }
+
+    // === PROCESS AI RESPONSE (STATE UPDATES) ===
+    function processAIResponse(responseText) {
+        // Extract and apply state updates
+        const stateMatch = responseText.match(/<!--STATE_UPDATE:(.*?)-->/s);
+        if (stateMatch) {
+            try {
+                const delta = JSON.parse(stateMatch[1]);
+                const changes = gameState.applyUpdate(delta);
+
+                // Sync character data back to Character class and UI
+                if (changes.length > 0) {
+                    syncStateToCharacter();
+                    loadCharToUI();
+
+                    // Show state change notifications
+                    changes.forEach(change => {
+                        const label = change.path.split('.').pop();
+                        showStateToast(label, change.oldValue, change.newValue);
+                    });
+                }
+            } catch (e) {
+                console.warn('Failed to parse STATE_UPDATE:', e);
+            }
+        }
+    }
+
+    function syncStateToCharacter() {
+        const gs = gameState.data.character;
+        character.save({
+            name: gs.name,
+            class: gs.class,
+            level: gs.level,
+            hp: gs.hp,
+            stats: { ...gs.stats }
+        });
     }
 
     function showTyping(log) {
@@ -130,19 +237,68 @@ document.addEventListener('DOMContentLoaded', () => {
         renderMessage(chatLog, msg.role === 'model' ? 'ai' : 'user', msg.parts[0].text);
     });
 
-    async function sendStoryMessage() {
-        const text = userInput.value.trim();
+    async function sendStoryMessage(textOverride) {
+        const text = textOverride || userInput.value.trim();
         if (!text) return;
         renderMessage(chatLog, 'user', text);
-        userInput.value = '';
+        if (!textOverride) userInput.value = '';
         showTyping(chatLog);
         const response = await ai.sendMessage(text);
         hideTyping(chatLog);
         renderMessage(chatLog, 'ai', response);
+        processAIResponse(response);
     }
 
-    btnSend.addEventListener('click', sendStoryMessage);
+    btnSend.addEventListener('click', () => sendStoryMessage());
     userInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendStoryMessage(); });
+
+    // === DICE RESULT LISTENER ===
+    document.addEventListener('dice-result', async (e) => {
+        const { result, sides } = e.detail;
+        const pending = gameState.consumePendingRoll();
+
+        // Navigate back to story
+        setTimeout(() => {
+            showView('view-story');
+        }, 1500);
+
+        if (!pending) return;
+
+        // Calculate modifier
+        const modifier = pending.skill ? gameState.getModifier(pending.skill) : 0;
+        const total = result + modifier;
+
+        // Auto-send result to AI
+        setTimeout(async () => {
+            showTyping(chatLog);
+            const response = await ai.sendDiceResult(
+                pending.dieType,
+                result,
+                modifier,
+                pending.skill || '',
+                total,
+                pending.dc,
+                pending.context
+            );
+            hideTyping(chatLog);
+
+            // Render the player's dice result message
+            const lang = i18n.currentLang;
+            let diceMsg;
+            if (lang === 'en') {
+                diceMsg = `🎲 Rolled d${pending.dieType}: ${result}`;
+                if (modifier !== 0) diceMsg += ` (${modifier >= 0 ? '+' : ''}${modifier} ${(pending.skill || '').toUpperCase()} = ${total})`;
+                if (pending.dc) diceMsg += ` vs DC ${pending.dc}`;
+            } else {
+                diceMsg = `🎲 ทอย d${pending.dieType}: ${result}`;
+                if (modifier !== 0) diceMsg += ` (${modifier >= 0 ? '+' : ''}${modifier} ${(pending.skill || '').toUpperCase()} = ${total})`;
+                if (pending.dc) diceMsg += ` เทียบ DC ${pending.dc}`;
+            }
+            // The message was already added to history by sendDiceResult, just render
+            renderMessage(chatLog, 'ai', response);
+            processAIResponse(response);
+        }, 1800);
+    });
 
     // === CHARACTER SETUP CHAT ===
     const setupChatLog = document.getElementById('setup-chat-log');
@@ -173,6 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = JSON.parse(jsonMatch[0]);
                 if (data.name && data.stats) {
                     character.save(data);
+                    gameState.syncFromCharacter(data);
                     loadCharToUI();
                     showToast(i18n.currentLang === 'en' ? 'Character created!' : 'สร้างตัวละครแล้ว!');
                 }
@@ -209,6 +366,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const data = { name: `${name} (${race})`, class: cls, level: 1, hp, stats };
         character.save(data);
+        gameState.syncFromCharacter(data);
         loadCharToUI();
         showToast(i18n.currentLang === 'en'
             ? `Created ${data.name} the ${cls}!`
@@ -233,6 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
         hideTyping(chatLog);
         if (result.ok) {
             renderMessage(chatLog, 'ai', result.text);
+            processAIResponse(result.text);
             updateHomeScreen();
         } else {
             renderMessage(chatLog, 'ai', result.text);
@@ -272,7 +431,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // === CHARACTER SAVE ===
     document.getElementById('btn-save-char').addEventListener('click', () => {
-        character.save({
+        const data = {
             name: document.getElementById('char-name').value,
             class: document.getElementById('char-class').value,
             level: parseInt(document.getElementById('char-level').value) || 1,
@@ -285,7 +444,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 wis: parseInt(document.getElementById('stat-wis').value) || 10,
                 cha: parseInt(document.getElementById('stat-cha').value) || 10
             }
-        });
+        };
+        character.save(data);
+        gameState.syncFromCharacter(data);
         updateHomeScreen();
         showToast(i18n.currentLang === 'en' ? 'Character saved!' : 'บันทึกตัวละครแล้ว!');
     });
@@ -304,6 +465,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ? 'Delete ALL data and start fresh?'
             : 'ลบข้อมูลทั้งหมดและเริ่มต้นใหม่?';
         if (confirm(msg)) {
+            gameState.reset();
             Storage.clearAll();
             location.reload();
         }
@@ -330,6 +492,22 @@ document.addEventListener('DOMContentLoaded', () => {
             toast.style.opacity = '0';
             toast.style.transform = 'translateX(-50%) translateY(-20px)';
         }, 2500);
+    }
+
+    // === STATE CHANGE TOAST ===
+    function showStateToast(label, oldVal, newVal) {
+        const text = `${label}: ${oldVal} → ${newVal}`;
+        let toast = document.getElementById('state-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'state-toast';
+            document.body.appendChild(toast);
+        }
+        toast.textContent = text;
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
     }
 
     // === INIT ===

@@ -430,3 +430,96 @@ main#main-content { flex: 1; position: relative; overflow: hidden; }
     .dice-visual { width: 240px; height: 240px; }
     .dice-result-value { font-size: 6rem; }
 }
+
+/* === Chat Dice Roll Button === */
+.chat-dice-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #e67e22, #c0392b);
+    color: white;
+    border: none;
+    border-radius: 24px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 2px 12px rgba(192, 57, 43, 0.4);
+    animation: dicePulse 2s ease-in-out infinite;
+}
+
+.chat-dice-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 4px 20px rgba(192, 57, 43, 0.6);
+}
+
+.chat-dice-btn:active {
+    transform: scale(0.97);
+}
+
+.chat-dice-btn.used {
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    box-shadow: none;
+    cursor: default;
+    animation: none;
+    opacity: 0.6;
+}
+
+.chat-dice-btn .dice-btn-icon {
+    font-size: 1.2rem;
+}
+
+@keyframes dicePulse {
+    0%, 100% { box-shadow: 0 2px 12px rgba(192, 57, 43, 0.4); }
+    50% { box-shadow: 0 2px 24px rgba(230, 126, 34, 0.7); }
+}
+
+/* === Dice Roll Banner (context indicator on dice page) === */
+.dice-roll-banner {
+    background: linear-gradient(135deg, rgba(230, 126, 34, 0.15), rgba(192, 57, 43, 0.15));
+    border: 1px solid rgba(230, 126, 34, 0.3);
+    color: #f39c12;
+    text-align: center;
+    padding: 10px 16px;
+    margin: 8px 16px 0;
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    animation: bannerGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes bannerGlow {
+    0% { border-color: rgba(230, 126, 34, 0.2); }
+    100% { border-color: rgba(230, 126, 34, 0.5); }
+}
+
+/* === State Change Toast === */
+#state-toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(22, 22, 24, 0.95);
+    border: 1px solid rgba(192, 57, 43, 0.3);
+    color: var(--text-primary);
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    z-index: 998;
+    opacity: 0;
+    transition: opacity 0.4s, transform 0.4s;
+    pointer-events: none;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+#state-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
