@@ -4,7 +4,7 @@ class AI {
         this.history = Storage.load('dnd_chat_history', []);
         this.setupHistory = []; // separate history for char creation chat
         this.adventureActive = Storage.load('dnd_adventure_active', false);
-        this.apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=';
+        this.baseApiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/';
     }
 
     setApiKey(key) {
@@ -24,12 +24,23 @@ class AI {
                 maxOutputTokens: config.maxOutputTokens || 1200
             }
         };
-        try {
-            const res = await fetch(this.apiUrl + this.apiKey, {
+        const tryModel = async (modelName) => {
+            const url = `${this.baseApiUrl}${modelName}:generateContent?key=${this.apiKey}`;
+            return await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
+        };
+
+        try {
+            let res = await tryModel('gemini-3.5-flash-lite');
+            
+            if (res.status === 429) {
+                console.log('Limit reached for 3.5, falling back to 3.1 flash lite');
+                res = await tryModel('gemini-3.1-flash-lite');
+            }
+
             if (!res.ok) {
                 const err = await res.json();
                 throw new Error(err.error?.message || 'Unknown API error');

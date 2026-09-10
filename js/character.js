@@ -16,7 +16,9 @@ class Character {
                 int: 10,
                 wis: 10,
                 cha: 10
-            }
+            },
+            skills: '',
+            inventory: ''
         };
     }
 

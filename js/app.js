@@ -71,6 +71,9 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById(`stat-${stat}`).value = character.data.stats[stat] || 10;
         });
 
+        document.getElementById('char-skills').value = character.data.skills || '';
+        document.getElementById('char-inventory').value = character.data.inventory || '';
+
         updateModifiers();
         updateHPBar();
         updateHomeScreen();
@@ -627,7 +630,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 int: parseInt(document.getElementById('stat-int').value) || 10,
                 wis: parseInt(document.getElementById('stat-wis').value) || 10,
                 cha: parseInt(document.getElementById('stat-cha').value) || 10
-            }
+            },
+            skills: document.getElementById('char-skills').value,
+            inventory: document.getElementById('char-inventory').value
         };
         character.save(data);
         gameState.syncFromCharacter(data);
