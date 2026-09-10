@@ -95,6 +95,8 @@ Suggest improvements for stats allocation, recommend feats or spells, and give p
         'btn-export': 'Export Save Data',
         'btn-import': 'Import Save Data',
         'ai-opt-title': 'AI Character Optimizer',
+        'settings-general': 'General',
+        'settings-advanced': 'Advanced',
         'btn-debug': 'Debug Screen'
     },
     th: {
@@ -193,6 +195,8 @@ Suggest improvements for stats allocation, recommend feats or spells, and give p
         'btn-export': 'บันทึกข้อมูลลงเครื่อง (Export)',
         'btn-import': 'โหลดข้อมูลจากเครื่อง (Import)',
         'ai-opt-title': 'ผู้ช่วย AI ปรับแต่งตัวละคร',
+        'settings-general': 'ทั่วไป',
+        'settings-advanced': 'ขั้นสูง',
         'btn-debug': 'หน้าต่าง Debug'
     }
 };

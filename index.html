@@ -392,59 +392,58 @@
             <!-- SETTINGS VIEW -->
             <section id="view-settings" class="view">
                 <h2 data-i18n="settings-title">การตั้งค่า</h2>
-                <div class="settings-card">
-                    <div class="settings-row">
-                        <div class="settings-row-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10" />
-                                <line x1="2" y1="12" x2="22" y2="12" />
-                                <path
-                                    d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                            </svg></div>
-                        <div class="settings-row-content">
-                            <label data-i18n="lang-label">ภาษา:</label>
-                            <select id="lang-select">
-                                <option value="th" data-i18n="lang-th">ภาษาไทย</option>
-                                <option value="en" data-i18n="lang-en">English</option>
-                            </select>
+                <!-- General Section -->
+                <div class="settings-section">
+                    <h4 class="settings-section-title" data-i18n="settings-general">General</h4>
+                    <div class="settings-list">
+                        <div class="settings-item">
+                            <div class="settings-item-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="2" y1="12" x2="22" y2="12" />
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                                </svg>
+                            </div>
+                            <div class="settings-item-content">
+                                <label data-i18n="lang-label">ภาษา / Language</label>
+                                <select id="lang-select" class="settings-select">
+                                    <option value="th" data-i18n="lang-th">ภาษาไทย</option>
+                                    <option value="en" data-i18n="lang-en">English</option>
+                                </select>
+                            </div>
                         </div>
+                        <div class="settings-item">
+                            <div class="settings-item-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                            </div>
+                            <div class="settings-item-content">
+                                <label data-i18n="api-key-label">Gemini API Key</label>
+                                <input type="password" id="api-key-input" class="settings-input" placeholder="AIza...">
+                            </div>
+                        </div>
+                        <button id="btn-save-settings" class="settings-item-action">
+                            <span data-i18n="btn-save">บันทึกการตั้งค่า</span>
+                        </button>
                     </div>
                 </div>
-                <div class="settings-card">
-                    <div class="settings-row">
-                        <div class="settings-row-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                            </svg></div>
-                        <div class="settings-row-content">
-                            <label data-i18n="api-key-label">Gemini API Key:</label>
-                            <input type="password" id="api-key-input" class="char-input" placeholder="AIza...">
-                        </div>
-                    </div>
-                </div>
-                <button id="btn-save-settings" class="btn-primary" style="margin-top:20px;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                        <polyline points="17 21 17 13 7 13 7 21" />
-                        <polyline points="7 3 7 8 15 8" />
-                    </svg>
-                    <span data-i18n="btn-save">บันทึก</span>
-                </button>
-                
-                <div class="settings-card" style="margin-top:20px;">
-                    <h4 style="margin-bottom:15px; color:var(--text-secondary);" data-i18n="settings-data-management">Data Management</h4>
-                    <div style="display: flex; gap: 10px; flex-direction: column;">
-                        <button id="btn-export-save" class="btn-secondary">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
+                <!-- Data Management Section -->
+                <div class="settings-section">
+                    <h4 class="settings-section-title" data-i18n="settings-data-management">Data Management</h4>
+                    <div class="settings-list">
+                        <button id="btn-export-save" class="settings-item-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                 <polyline points="7 10 12 15 17 10"></polyline>
                                 <line x1="12" y1="15" x2="12" y2="3"></line>
                             </svg>
                             <span data-i18n="btn-export">Export Save Data</span>
                         </button>
-                        <button id="btn-import-save" class="btn-secondary">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <button id="btn-import-save" class="settings-item-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                 <polyline points="17 8 12 3 7 8"></polyline>
                                 <line x1="12" y1="3" x2="12" y2="15"></line>
@@ -455,23 +454,32 @@
                     </div>
                 </div>
 
-                <button id="btn-open-debug" class="btn-secondary" style="margin-top:20px;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="4 7 4 4 20 4 20 7" />
-                        <line x1="9" y1="20" x2="15" y2="20" />
-                        <line x1="12" y1="4" x2="12" y2="20" />
-                    </svg>
-                    <span data-i18n="btn-debug">Debug Screen</span>
-                </button>
-                <div class="settings-card danger" style="margin-top:30px;">
-                    <button id="btn-reset" class="btn-danger">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <polyline points="3 6 5 6 21 6" />
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                        </svg>
-                        <span data-i18n="btn-reset">เริ่มเกมใหม่ / ลบข้อมูล</span>
-                    </button>
+                <!-- Advanced Section -->
+                <div class="settings-section">
+                    <h4 class="settings-section-title" data-i18n="settings-advanced">Advanced</h4>
+                    <div class="settings-list">
+                        <button id="btn-open-debug" class="settings-item-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="4 7 4 4 20 4 20 7" />
+                                <line x1="9" y1="20" x2="15" y2="20" />
+                                <line x1="12" y1="4" x2="12" y2="20" />
+                            </svg>
+                            <span data-i18n="btn-debug">Debug Screen</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Danger Zone Section -->
+                <div class="settings-section danger-zone">
+                    <div class="settings-list">
+                        <button id="btn-reset" class="settings-item-btn danger">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6" />
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            </svg>
+                            <span data-i18n="btn-reset">เริ่มเกมใหม่ / ลบข้อมูล</span>
+                        </button>
+                    </div>
                 </div>
             </section>
 
