@@ -70,37 +70,97 @@
                 </div>
             </section>
 
-            <!-- CHARACTER SETUP VIEW -->
+            <!-- CHARACTER SETUP VIEW (WIZARD) -->
             <section id="view-setup" class="view">
                 <div class="setup-container">
                     <h2 data-i18n="setup-title">สร้างตัวละคร</h2>
-                    <p class="setup-desc" data-i18n="setup-desc">เลือกวิธีสร้างตัวละครของคุณ</p>
+                    <div class="wizard-progress">
+                        <div class="wizard-step active" data-step="1">1</div>
+                        <div class="wizard-step" data-step="2">2</div>
+                        <div class="wizard-step" data-step="3">3</div>
+                        <div class="wizard-step" data-step="4">4</div>
+                    </div>
 
-                    <button class="setup-option" id="btn-setup-chat">
-                        <div class="setup-option-icon">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <!-- Step 1: Race & Class -->
+                    <div class="wizard-panel active" id="wizard-step-1">
+                        <h3 data-i18n="wiz-step1-title">Race & Class</h3>
+                        <div class="info-group">
+                            <label data-i18n="char-race">Race</label>
+                            <select id="wiz-race" class="char-input"></select>
+                            <div id="wiz-race-info" class="wiz-info-box"></div>
                         </div>
-                        <div class="setup-option-text">
-                            <strong data-i18n="setup-chat-title">สนทนากับ DM</strong>
-                            <span data-i18n="setup-chat-desc">ตอบคำถามเพื่อสร้างตัวละครที่เหมาะกับคุณ</span>
+                        <div class="info-group" style="margin-top:15px">
+                            <label data-i18n="char-class">Class</label>
+                            <select id="wiz-class" class="char-input"></select>
+                            <div id="wiz-class-info" class="wiz-info-box"></div>
                         </div>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                    </button>
+                        <button class="btn-primary" id="btn-wiz-next-1" style="margin-top:20px"><span data-i18n="btn-next">Next</span></button>
+                    </div>
 
-                    <button class="setup-option" id="btn-setup-random">
-                        <div class="setup-option-icon random">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg>
+                    <!-- Step 2: Background & Alignment -->
+                    <div class="wizard-panel" id="wizard-step-2">
+                        <h3 data-i18n="wiz-step2-title">Background & Alignment</h3>
+                        <div class="info-group">
+                            <label data-i18n="char-bg">Background</label>
+                            <select id="wiz-bg" class="char-input"></select>
+                            <div id="wiz-bg-info" class="wiz-info-box"></div>
                         </div>
-                        <div class="setup-option-text">
-                            <strong data-i18n="setup-random-title">สุ่มตัวละคร</strong>
-                            <span data-i18n="setup-random-desc">สร้างตัวละครแบบสุ่มทันที พร้อมค่าสถานะและคลาส</span>
+                        <div class="info-group" style="margin-top:15px">
+                            <label data-i18n="char-align">Alignment</label>
+                            <select id="wiz-align" class="char-input"></select>
                         </div>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                    </button>
+                        <div style="display:flex; gap:10px; margin-top:20px">
+                            <button class="btn-secondary" id="btn-wiz-prev-2"><span data-i18n="btn-back">Back</span></button>
+                            <button class="btn-primary" id="btn-wiz-next-2"><span data-i18n="btn-next">Next</span></button>
+                        </div>
+                    </div>
 
-                    <button class="btn-ghost" id="btn-setup-back">
+                    <!-- Step 3: Stats -->
+                    <div class="wizard-panel" id="wizard-step-3">
+                        <h3 data-i18n="wiz-step3-title">Ability Scores</h3>
+                        <div class="info-group">
+                            <label data-i18n="wiz-stat-method">Method</label>
+                            <select id="wiz-stat-method" class="char-input">
+                                <option value="standard" data-i18n="stat-standard">Standard Array</option>
+                                <option value="roll" data-i18n="stat-roll">4d6 Drop Lowest</option>
+                                <option value="pointbuy" data-i18n="stat-pointbuy">Point Buy</option>
+                            </select>
+                        </div>
+                        
+                        <div id="wiz-stat-container" style="margin-top:15px">
+                            <!-- Stat generation UI injected here -->
+                        </div>
+
+                        <div style="display:flex; gap:10px; margin-top:20px">
+                            <button class="btn-secondary" id="btn-wiz-prev-3"><span data-i18n="btn-back">Back</span></button>
+                            <button class="btn-primary" id="btn-wiz-next-3"><span data-i18n="btn-next">Next</span></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Finalize -->
+                    <div class="wizard-panel" id="wizard-step-4">
+                        <h3 data-i18n="wiz-step4-title">Finalize</h3>
+                        <div class="info-group">
+                            <label data-i18n="char-name">Name</label>
+                            <input type="text" id="wiz-name" class="char-input" placeholder="Character Name">
+                        </div>
+                        <div id="wiz-summary" class="wiz-info-box" style="margin-top:15px"></div>
+                        
+                        <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px">
+                            <button class="btn-primary" id="btn-wiz-finish">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                                <span data-i18n="btn-save">Save Character</span>
+                            </button>
+                            <button class="btn-secondary ai-glow-btn" id="btn-wiz-ai-opt">
+                                <span>✨ <span data-i18n="btn-ai-opt">Ask AI to Optimize</span></span>
+                            </button>
+                            <button class="btn-ghost" id="btn-wiz-prev-4"><span data-i18n="btn-back">Back</span></button>
+                        </div>
+                    </div>
+
+                    <button class="btn-ghost" id="btn-setup-back" style="margin-top:20px">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                        <span data-i18n="btn-back">กลับ</span>
+                        <span data-i18n="btn-cancel">Cancel</span>
                     </button>
                 </div>
             </section>
@@ -144,11 +204,25 @@
                         </div>
                         <div class="char-info-row">
                             <div class="info-group">
-                                <label data-i18n="char-class">คลาส</label>
-                                <input type="text" id="char-class" class="char-input">
+                                <label data-i18n="char-race">Race</label>
+                                <select id="char-race" class="char-input"></select>
                             </div>
                             <div class="info-group">
-                                <label data-i18n="char-level">เลเวล</label>
+                                <label data-i18n="char-class">Class</label>
+                                <select id="char-class" class="char-input"></select>
+                            </div>
+                        </div>
+                        <div class="char-info-row">
+                            <div class="info-group">
+                                <label data-i18n="char-bg">Background</label>
+                                <select id="char-bg" class="char-input"></select>
+                            </div>
+                            <div class="info-group">
+                                <label data-i18n="char-align">Alignment</label>
+                                <select id="char-align" class="char-input"></select>
+                            </div>
+                            <div class="info-group" style="flex: 0.5;">
+                                <label data-i18n="char-level">Level</label>
                                 <input type="number" id="char-level" class="char-input" value="1">
                             </div>
                         </div>
@@ -169,10 +243,15 @@
                         <div class="stat-box"><label data-i18n="stat-wis">WIS</label><input type="number" id="stat-wis" value="10"><span class="modifier" id="mod-wis">+0</span></div>
                         <div class="stat-box"><label data-i18n="stat-cha">CHA</label><input type="number" id="stat-cha" value="10"><span class="modifier" id="mod-cha">+0</span></div>
                     </div>
-                    <button id="btn-save-char" class="btn-primary">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                        <span data-i18n="btn-save">บันทึก</span>
-                    </button>
+                    <div style="display:flex; gap:10px; margin-top:20px;">
+                        <button id="btn-save-char" class="btn-primary">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            <span data-i18n="btn-save">บันทึก</span>
+                        </button>
+                        <button id="btn-char-ai-opt" class="btn-secondary ai-glow-btn">
+                            <span>✨ <span data-i18n="btn-ai-opt">AI Optimize</span></span>
+                        </button>
+                    </div>
                 </div>
             </section>
 
@@ -279,6 +358,20 @@
         </nav>
     </div>
 
+    <!-- AI Optimizer Modal -->
+    <div id="ai-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="ai-opt-title">AI Character Optimizer</h3>
+                <button id="btn-close-ai" class="btn-close">×</button>
+            </div>
+            <div class="modal-body" id="ai-opt-content">
+                <!-- AI content here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/dnd-data.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/i18n.js"></script>
     <script src="js/character.js"></script>

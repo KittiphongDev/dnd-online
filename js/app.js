@@ -31,18 +31,46 @@ document.addEventListener('DOMContentLoaded', () => {
     // === SYNC GAMESTATE FROM CHARACTER ===
     gameState.syncFromCharacter(character.data);
 
+    // === POPULATE DROPDOWNS ===
+    function populateDropdowns() {
+        const raceSelects = [document.getElementById('wiz-race'), document.getElementById('char-race')];
+        const classSelects = [document.getElementById('wiz-class'), document.getElementById('char-class')];
+        const bgSelects = [document.getElementById('wiz-bg'), document.getElementById('char-bg')];
+        const alignSelects = [document.getElementById('wiz-align'), document.getElementById('char-align')];
+
+        Object.keys(DND_DATA.races).forEach(key => {
+            const r = DND_DATA.races[key];
+            raceSelects.forEach(s => s?.add(new Option(i18n.currentLang === 'th' ? r.nameTh : r.name, key)));
+        });
+        Object.keys(DND_DATA.classes).forEach(key => {
+            const c = DND_DATA.classes[key];
+            classSelects.forEach(s => s?.add(new Option(i18n.currentLang === 'th' ? c.nameTh : c.name, key)));
+        });
+        Object.keys(DND_DATA.backgrounds).forEach(key => {
+            const b = DND_DATA.backgrounds[key];
+            bgSelects.forEach(s => s?.add(new Option(i18n.currentLang === 'th' ? b.nameTh : b.name, key)));
+        });
+        DND_DATA.alignments.forEach(a => {
+            alignSelects.forEach(s => s?.add(new Option(i18n.currentLang === 'th' ? a.nameTh : a.name, a.id)));
+        });
+    }
+    populateDropdowns();
+
     // === LOAD CHARACTER ===
     function loadCharToUI() {
-        document.getElementById('char-name').value = character.data.name;
-        document.getElementById('char-class').value = character.data.class;
-        document.getElementById('char-level').value = character.data.level;
-        document.getElementById('char-hp').value = character.data.hp;
-        document.getElementById('stat-str').value = character.data.stats.str;
-        document.getElementById('stat-dex').value = character.data.stats.dex;
-        document.getElementById('stat-con').value = character.data.stats.con;
-        document.getElementById('stat-int').value = character.data.stats.int;
-        document.getElementById('stat-wis').value = character.data.stats.wis;
-        document.getElementById('stat-cha').value = character.data.stats.cha;
+        if (!character.data.name) return;
+        document.getElementById('char-name').value = character.data.name || '';
+        if (character.data.race) document.getElementById('char-race').value = character.data.race;
+        if (character.data.class) document.getElementById('char-class').value = character.data.class;
+        if (character.data.background) document.getElementById('char-bg').value = character.data.background;
+        if (character.data.alignment) document.getElementById('char-align').value = character.data.alignment;
+        document.getElementById('char-level').value = character.data.level || 1;
+        document.getElementById('char-hp').value = character.data.hp || 10;
+        
+        ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(stat => {
+            document.getElementById(`stat-${stat}`).value = character.data.stats[stat] || 10;
+        });
+
         updateModifiers();
         updateHPBar();
         updateHomeScreen();
@@ -205,7 +233,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const gs = gameState.data.character;
         character.save({
             name: gs.name,
+            race: gs.race || character.data.race,
             class: gs.class,
+            background: gs.background || character.data.background,
+            alignment: gs.alignment || character.data.alignment,
             level: gs.level,
             hp: gs.hp,
             stats: { ...gs.stats }
@@ -300,79 +331,212 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 1800);
     });
 
-    // === CHARACTER SETUP CHAT ===
-    const setupChatLog = document.getElementById('setup-chat-log');
-    const setupInput = document.getElementById('setup-chat-input');
-    const btnSetupSend = document.getElementById('btn-setup-chat-send');
+    // === WIZARD STATE & LOGIC ===
+    let wizardState = {
+        step: 1,
+        stats: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
+        pointBuyPool: 27
+    };
 
-    async function sendSetupMessage() {
-        const text = setupInput.value.trim();
-        if (!text) return;
-        renderMessage(setupChatLog, 'user', text);
-        setupInput.value = '';
-        showTyping(setupChatLog);
-        const response = await ai.sendSetupMessage(text);
-        hideTyping(setupChatLog);
-        renderMessage(setupChatLog, 'ai', response);
+    function updateWizardUI() {
+        document.querySelectorAll('.wizard-step').forEach(el => {
+            const step = parseInt(el.getAttribute('data-step'));
+            el.classList.toggle('active', step === wizardState.step);
+            el.classList.toggle('completed', step < wizardState.step);
+        });
+        document.querySelectorAll('.wizard-panel').forEach(el => {
+            el.classList.toggle('active', el.id === `wizard-step-${wizardState.step}`);
+        });
 
-        // Try to detect JSON character data in the response
-        tryParseCharacter(response);
+        if (wizardState.step === 1) {
+            updateWizInfo('race'); updateWizInfo('class');
+        } else if (wizardState.step === 2) {
+            updateWizInfo('bg');
+        } else if (wizardState.step === 3) {
+            renderStatGenUI();
+        } else if (wizardState.step === 4) {
+            updateWizSummary();
+        }
     }
 
-    btnSetupSend.addEventListener('click', sendSetupMessage);
-    setupInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendSetupMessage(); });
+    function updateWizInfo(type) {
+        const id = document.getElementById(`wiz-${type}`).value;
+        const box = document.getElementById(`wiz-${type}-info`);
+        if (!box || !id) return;
+        
+        let data, desc;
+        if (type === 'race') { data = DND_DATA.races[id]; desc = i18n.currentLang === 'th' ? data.descTh : data.desc; }
+        if (type === 'class') { data = DND_DATA.classes[id]; desc = i18n.currentLang === 'th' ? data.descTh : data.desc; }
+        if (type === 'bg') { data = DND_DATA.backgrounds[id]; desc = i18n.currentLang === 'th' ? data.descTh : data.desc; }
+        
+        if (data) box.innerHTML = `<strong>${i18n.currentLang === 'th' ? data.nameTh : data.name}</strong><br>${desc}`;
+    }
 
-    function tryParseCharacter(text) {
-        const jsonMatch = text.match(/\{[\s\S]*?"name"[\s\S]*?"stats"[\s\S]*?\}/);
-        if (jsonMatch) {
-            try {
-                const data = JSON.parse(jsonMatch[0]);
-                if (data.name && data.stats) {
-                    character.save(data);
-                    gameState.syncFromCharacter(data);
-                    loadCharToUI();
-                    showToast(i18n.currentLang === 'en' ? 'Character created!' : 'สร้างตัวละครแล้ว!');
-                }
-            } catch (e) {
-                console.log('JSON parse failed, not a character yet');
+    ['race', 'class', 'bg'].forEach(t => {
+        document.getElementById(`wiz-${t}`)?.addEventListener('change', () => updateWizInfo(t));
+    });
+
+    [1, 2, 3].forEach(s => {
+        document.getElementById(`btn-wiz-next-${s}`)?.addEventListener('click', () => { wizardState.step++; updateWizardUI(); });
+    });
+    [2, 3, 4].forEach(s => {
+        document.getElementById(`btn-wiz-prev-${s}`)?.addEventListener('click', () => { wizardState.step--; updateWizardUI(); });
+    });
+
+    document.getElementById('btn-setup-back')?.addEventListener('click', () => {
+        wizardState.step = 1;
+        updateWizardUI();
+        showView('view-home');
+    });
+
+    // --- Stat Generation ---
+    const wizStatMethod = document.getElementById('wiz-stat-method');
+    wizStatMethod?.addEventListener('change', () => {
+        wizardState.stats = { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 };
+        wizardState.pointBuyPool = 27;
+        
+        if (wizStatMethod.value === 'standard') {
+            wizardState.stats = { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 };
+        } else if (wizStatMethod.value === 'roll') {
+            rollAllStats();
+        }
+        renderStatGenUI();
+    });
+
+    function rollAllStats() {
+        ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(s => {
+            const rolls = [Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1];
+            rolls.sort((a,b)=>a-b);
+            wizardState.stats[s] = rolls[1] + rolls[2] + rolls[3];
+        });
+    }
+
+    function renderStatGenUI() {
+        const container = document.getElementById('wiz-stat-container');
+        if (!container) return;
+        const method = wizStatMethod.value;
+        let html = '';
+
+        if (method === 'pointbuy') {
+            html += `<div class="points-remaining">Points: ${wizardState.pointBuyPool}</div>`;
+        } else if (method === 'roll') {
+            html += `<div style="margin-bottom:10px;text-align:center"><button id="btn-re-roll" class="btn-secondary">${i18n.currentLang === 'en' ? 'Re-roll All' : 'ทอยใหม่ทั้งหมด'}</button></div>`;
+        }
+
+        ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(s => {
+            const val = wizardState.stats[s];
+            const mod = Math.floor((val - 10) / 2);
+            const modStr = mod >= 0 ? `+${mod}` : mod;
+            
+            html += `<div class="stat-gen-row">
+                <span class="stat-gen-label">${s.toUpperCase()}</span>
+                <span class="stat-gen-val">${val} (${modStr})</span>`;
+                
+            if (method === 'pointbuy') {
+                const costs = DND_DATA.pointBuy.costs;
+                const canUp = val < 15 && wizardState.pointBuyPool >= (costs[val + 1] - costs[val]);
+                const canDown = val > 8;
+                html += `<div class="stat-gen-controls">
+                    <button class="stat-gen-btn btn-pb-down" data-stat="${s}" ${!canDown ? 'disabled' : ''}>-</button>
+                    <button class="stat-gen-btn btn-pb-up" data-stat="${s}" ${!canUp ? 'disabled' : ''}>+</button>
+                </div>`;
             }
+            html += `</div>`;
+        });
+        
+        container.innerHTML = html;
+
+        if (method === 'pointbuy') {
+            container.querySelectorAll('.btn-pb-up').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const stat = e.target.getAttribute('data-stat');
+                    const currentVal = wizardState.stats[stat];
+                    if (currentVal < 15) {
+                        const costDiff = DND_DATA.pointBuy.costs[currentVal + 1] - DND_DATA.pointBuy.costs[currentVal];
+                        if (wizardState.pointBuyPool >= costDiff) {
+                            wizardState.stats[stat]++;
+                            wizardState.pointBuyPool -= costDiff;
+                            renderStatGenUI();
+                        }
+                    }
+                });
+            });
+            container.querySelectorAll('.btn-pb-down').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const stat = e.target.getAttribute('data-stat');
+                    const currentVal = wizardState.stats[stat];
+                    if (currentVal > 8) {
+                        const costDiff = DND_DATA.pointBuy.costs[currentVal] - DND_DATA.pointBuy.costs[currentVal - 1];
+                        wizardState.stats[stat]--;
+                        wizardState.pointBuyPool += costDiff;
+                        renderStatGenUI();
+                    }
+                });
+            });
+        } else if (method === 'roll') {
+            document.getElementById('btn-re-roll')?.addEventListener('click', () => {
+                rollAllStats();
+                renderStatGenUI();
+            });
         }
     }
 
-    // === RANDOM CHARACTER GENERATION ===
-    function generateRandomCharacter() {
-        const classes = ['Fighter', 'Wizard', 'Rogue', 'Cleric', 'Ranger', 'Paladin', 'Bard', 'Barbarian', 'Sorcerer', 'Warlock', 'Druid', 'Monk'];
-        const names = ['Theron', 'Lyra', 'Kael', 'Mira', 'Dorn', 'Elara', 'Vex', 'Sable', 'Rowan', 'Nyx', 'Grim', 'Fae', 'Orin', 'Sera', 'Brin', 'Zara'];
-        const races = ['Human', 'Elf', 'Dwarf', 'Halfling', 'Dragonborn', 'Tiefling', 'Half-Orc', 'Gnome'];
+    function updateWizSummary() {
+        const summaryBox = document.getElementById('wiz-summary');
+        if (!summaryBox) return;
+        const raceId = document.getElementById('wiz-race').value;
+        const clsId = document.getElementById('wiz-class').value;
+        const race = DND_DATA.races[raceId];
+        const cls = DND_DATA.classes[clsId];
+        const conMod = Math.floor((wizardState.stats.con - 10) / 2);
+        const hp = Math.max(1, cls.hitDie + conMod);
+        
+        const rName = i18n.currentLang === 'th' ? race.nameTh : race.name;
+        const cName = i18n.currentLang === 'th' ? cls.nameTh : cls.name;
+        
+        summaryBox.innerHTML = `
+            <p><strong>Race:</strong> ${rName}</p>
+            <p><strong>Class:</strong> ${cName}</p>
+            <p><strong>Max HP:</strong> ${hp}</p>
+            <p><strong>Stats:</strong> STR ${wizardState.stats.str}, DEX ${wizardState.stats.dex}, CON ${wizardState.stats.con}, INT ${wizardState.stats.int}, WIS ${wizardState.stats.wis}, CHA ${wizardState.stats.cha}</p>
+        `;
+    }
 
-        const name = names[Math.floor(Math.random() * names.length)];
-        const cls = classes[Math.floor(Math.random() * classes.length)];
-        const race = races[Math.floor(Math.random() * races.length)];
+    document.getElementById('btn-wiz-finish')?.addEventListener('click', () => {
+        const raceId = document.getElementById('wiz-race').value;
+        const clsId = document.getElementById('wiz-class').value;
+        let name = document.getElementById('wiz-name').value.trim();
+        if (!name) name = "Unknown Adventurer";
+        
+        const cls = DND_DATA.classes[clsId];
+        const conMod = Math.floor((wizardState.stats.con - 10) / 2);
+        const hp = Math.max(1, cls.hitDie + conMod);
 
-        const stats = {
-            str: Dice.rollStat(), dex: Dice.rollStat(), con: Dice.rollStat(),
-            int: Dice.rollStat(), wis: Dice.rollStat(), cha: Dice.rollStat()
+        const data = {
+            name: name,
+            race: raceId,
+            class: clsId,
+            background: document.getElementById('wiz-bg').value,
+            alignment: document.getElementById('wiz-align').value,
+            level: 1,
+            hp: hp,
+            stats: { ...wizardState.stats }
         };
-
-        const conMod = Math.floor((stats.con - 10) / 2);
-        let hp;
-        switch (cls) {
-            case 'Barbarian': hp = 12 + conMod; break;
-            case 'Fighter': case 'Paladin': case 'Ranger': hp = 10 + conMod; break;
-            case 'Wizard': case 'Sorcerer': hp = 6 + conMod; break;
-            default: hp = 8 + conMod;
-        }
-        hp = Math.max(hp, 1);
-
-        const data = { name: `${name} (${race})`, class: cls, level: 1, hp, stats };
+        
         character.save(data);
         gameState.syncFromCharacter(data);
         loadCharToUI();
-        showToast(i18n.currentLang === 'en'
-            ? `Created ${data.name} the ${cls}!`
-            : `สร้าง ${data.name} คลาส ${cls} แล้ว!`);
+        showToast(i18n.currentLang === 'en' ? 'Character Created!' : 'สร้างตัวละครสำเร็จ!');
         showView('view-home');
-    }
+        
+        // Reset wizard
+        wizardState.step = 1;
+        document.getElementById('wiz-name').value = '';
+        updateWizardUI();
+    });
+
+    // Initialize wizard
+    updateWizardUI();
 
     // === HOME SCREEN BUTTONS ===
     document.getElementById('btn-start-adventure').addEventListener('click', async () => {
@@ -410,30 +574,50 @@ document.addEventListener('DOMContentLoaded', () => {
         showView('view-story');
     });
 
-    // === SETUP SCREEN BUTTONS ===
-    document.getElementById('btn-setup-chat').addEventListener('click', () => {
-        ai.setupHistory = [];
-        setupChatLog.innerHTML = '';
-        showView('view-setup-chat');
-        // Send initial greeting
-        showTyping(setupChatLog);
-        ai.sendSetupMessage(i18n.currentLang === 'en'
-            ? 'Help me create a D&D character.'
-            : 'ช่วยฉันสร้างตัวละคร D&D หน่อย'
-        ).then(response => {
-            hideTyping(setupChatLog);
-            renderMessage(setupChatLog, 'ai', response);
-        });
+    // === AI OPTIMIZER ===
+    const aiModal = document.getElementById('ai-modal');
+    const aiContent = document.getElementById('ai-opt-content');
+    const btnCloseAi = document.getElementById('btn-close-ai');
+
+    async function openAiOptimizer(charData) {
+        aiModal.classList.add('active');
+        aiContent.innerHTML = '<div class="typing-indicator" style="display:flex;justify-content:center;margin:40px 0;"><span></span><span></span><span></span></div>';
+        
+        const response = await ai.optimizeCharacter(charData);
+        if (response.ok) {
+            aiContent.innerHTML = typeof marked !== 'undefined' ? marked.parse(response.text) : response.text;
+        } else {
+            aiContent.innerHTML = `<div style="color:#e74c3c">Failed to get optimization: ${response.text}</div>`;
+        }
+    }
+
+    btnCloseAi?.addEventListener('click', () => aiModal.classList.remove('active'));
+    
+    document.getElementById('btn-wiz-ai-opt')?.addEventListener('click', () => {
+        const r = DND_DATA.races[document.getElementById('wiz-race').value];
+        const c = DND_DATA.classes[document.getElementById('wiz-class').value];
+        const b = DND_DATA.backgrounds[document.getElementById('wiz-bg').value];
+        const tempChar = {
+            race: r ? r.name : 'Unknown',
+            class: c ? c.name : 'Unknown',
+            background: b ? b.name : 'Unknown',
+            stats: wizardState.stats
+        };
+        openAiOptimizer(tempChar);
     });
 
-    document.getElementById('btn-setup-random').addEventListener('click', generateRandomCharacter);
-    document.getElementById('btn-setup-back').addEventListener('click', () => showView('view-home'));
+    document.getElementById('btn-char-ai-opt')?.addEventListener('click', () => {
+        openAiOptimizer(character.data);
+    });
 
     // === CHARACTER SAVE ===
     document.getElementById('btn-save-char').addEventListener('click', () => {
         const data = {
             name: document.getElementById('char-name').value,
+            race: document.getElementById('char-race').value,
             class: document.getElementById('char-class').value,
+            background: document.getElementById('char-bg').value,
+            alignment: document.getElementById('char-align').value,
             level: parseInt(document.getElementById('char-level').value) || 1,
             hp: parseInt(document.getElementById('char-hp').value) || 10,
             stats: {

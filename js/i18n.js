@@ -74,7 +74,24 @@ Do not include the JSON until the character is fully decided.`,
 Describe the setting and situation in 2-3 atmospheric paragraphs.
 End by asking the player what they want to do first.
 Make each adventure feel distinct and surprising.
-If the player's action requires a check, include the ROLL_INFO tag as instructed.`
+If the player's action requires a check, include the ROLL_INFO tag as instructed.`,
+        'system-prompt-optimize': `You are an expert D&D 5e character optimizer. Analyze the provided character build.
+Suggest improvements for stats allocation, recommend feats or spells, and give playstyle tips. Be concise and encouraging.`,
+        'wiz-step1-title': 'Race & Class',
+        'wiz-step2-title': 'Background & Alignment',
+        'wiz-step3-title': 'Ability Scores',
+        'wiz-step4-title': 'Finalize',
+        'btn-next': 'Next',
+        'btn-cancel': 'Cancel',
+        'char-race': 'Race',
+        'char-bg': 'Background',
+        'char-align': 'Alignment',
+        'wiz-stat-method': 'Method',
+        'stat-standard': 'Standard Array',
+        'stat-roll': '4d6 Drop Lowest',
+        'stat-pointbuy': 'Point Buy',
+        'btn-ai-opt': 'Ask AI to Optimize',
+        'ai-opt-title': 'AI Character Optimizer'
     },
     th: {
         'nav-home': 'หน้าหลัก',
@@ -151,7 +168,24 @@ If the player's action requires a check, include the ROLL_INFO tag as instructed
 อธิบายฉากและสถานการณ์ใน 2-3 ย่อหน้าที่มีบรรยากาศ
 จบด้วยการถามผู้เล่นว่าต้องการทำอะไรก่อน
 ทำให้แต่ละการผจญภัยรู้สึกแตกต่างและน่าประหลาดใจ
-ถ้าการกระทำของผู้เล่นต้องเช็ค ให้ใส่แท็ก ROLL_INFO ตามที่สั่ง`
+ถ้าการกระทำของผู้เล่นต้องเช็ค ให้ใส่แท็ก ROLL_INFO ตามที่สั่ง`,
+        'system-prompt-optimize': `คุณคือผู้เชี่ยวชาญการปรับแต่งตัวละคร D&D 5e วิเคราะห์การสร้างตัวละครที่ให้มา
+แนะนำการจัดสรรค่าสถานะ แนะนำฟีทหรือเวทมนตร์ และให้เคล็ดลับสไตล์การเล่น กระชับและให้กำลังใจ`,
+        'wiz-step1-title': 'เผ่าพันธุ์และคลาส',
+        'wiz-step2-title': 'ภูมิหลังและแนวทาง',
+        'wiz-step3-title': 'ค่าสถานะ',
+        'wiz-step4-title': 'เสร็จสิ้น',
+        'btn-next': 'ถัดไป',
+        'btn-cancel': 'ยกเลิก',
+        'char-race': 'เผ่าพันธุ์',
+        'char-bg': 'ภูมิหลัง',
+        'char-align': 'แนวทาง (Alignment)',
+        'wiz-stat-method': 'วิธีสุ่ม',
+        'stat-standard': 'ชุดตัวเลขมาตรฐาน',
+        'stat-roll': 'ทอย 4d6 ทิ้งค่าน้อยสุด',
+        'stat-pointbuy': 'ซื้อแต้ม',
+        'btn-ai-opt': 'ให้ AI ช่วยปรับแต่ง',
+        'ai-opt-title': 'ผู้ช่วย AI ปรับแต่งตัวละคร'
     }
 };
 

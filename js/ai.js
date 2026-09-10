@@ -142,6 +142,15 @@ class AI {
         this.adventureActive = false;
         Storage.save('dnd_adventure_active', false);
     }
+
+    // Optimize Character Chat
+    async optimizeCharacter(characterData) {
+        const sysPrompt = i18n.get('system-prompt-optimize') + '\n' + i18n.get('system-prompt-lang');
+        const prompt = `Here is my character build:\n` + JSON.stringify(characterData, null, 2);
+        const tempHistory = [{ role: 'user', parts: [{ text: prompt }] }];
+        
+        return await this._call(sysPrompt, tempHistory);
+    }
 }
 
 const ai = new AI();
