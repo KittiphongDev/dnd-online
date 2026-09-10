@@ -267,36 +267,36 @@
                     <div class="char-header">
                         <div class="info-group">
                             <label data-i18n="char-name">ชื่อ</label>
-                            <input type="text" id="char-name" class="char-input">
+                            <input type="text" id="char-name" class="char-input" readonly>
                         </div>
                         <div class="char-info-row">
                             <div class="info-group">
                                 <label data-i18n="char-race">Race</label>
-                                <select id="char-race" class="char-input"></select>
+                                <select id="char-race" class="char-input" disabled></select>
                             </div>
                             <div class="info-group">
                                 <label data-i18n="char-class">Class</label>
-                                <select id="char-class" class="char-input"></select>
+                                <select id="char-class" class="char-input" disabled></select>
                             </div>
                         </div>
                         <div class="char-info-row">
                             <div class="info-group">
                                 <label data-i18n="char-bg">Background</label>
-                                <select id="char-bg" class="char-input"></select>
+                                <select id="char-bg" class="char-input" disabled></select>
                             </div>
                             <div class="info-group">
                                 <label data-i18n="char-align">Alignment</label>
-                                <select id="char-align" class="char-input"></select>
+                                <select id="char-align" class="char-input" disabled></select>
                             </div>
                             <div class="info-group" style="flex: 0.5;">
                                 <label data-i18n="char-level">Level</label>
-                                <input type="number" id="char-level" class="char-input" value="1">
+                                <input type="number" id="char-level" class="char-input" value="1" readonly>
                             </div>
                         </div>
                         <div class="hp-bar-container">
                             <label data-i18n="char-hp">พลังชีวิต (HP)</label>
                             <div class="hp-row">
-                                <input type="number" id="char-hp" class="char-input hp-input" value="10">
+                                <input type="number" id="char-hp" class="char-input hp-input" value="10" readonly>
                                 <div class="hp-bar">
                                     <div class="hp-fill" id="hp-fill"></div>
                                 </div>
@@ -306,39 +306,30 @@
                     <h3 data-i18n="char-stats">ค่าสถานะ</h3>
                     <div class="stats-grid">
                         <div class="stat-box"><label data-i18n="stat-str">STR</label><input type="number" id="stat-str"
-                                value="10"><span class="modifier" id="mod-str">+0</span></div>
+                                value="10" readonly><span class="modifier" id="mod-str">+0</span></div>
                         <div class="stat-box"><label data-i18n="stat-dex">DEX</label><input type="number" id="stat-dex"
-                                value="10"><span class="modifier" id="mod-dex">+0</span></div>
+                                value="10" readonly><span class="modifier" id="mod-dex">+0</span></div>
                         <div class="stat-box"><label data-i18n="stat-con">CON</label><input type="number" id="stat-con"
-                                value="10"><span class="modifier" id="mod-con">+0</span></div>
+                                value="10" readonly><span class="modifier" id="mod-con">+0</span></div>
                         <div class="stat-box"><label data-i18n="stat-int">INT</label><input type="number" id="stat-int"
-                                value="10"><span class="modifier" id="mod-int">+0</span></div>
+                                value="10" readonly><span class="modifier" id="mod-int">+0</span></div>
                         <div class="stat-box"><label data-i18n="stat-wis">WIS</label><input type="number" id="stat-wis"
-                                value="10"><span class="modifier" id="mod-wis">+0</span></div>
+                                value="10" readonly><span class="modifier" id="mod-wis">+0</span></div>
                         <div class="stat-box"><label data-i18n="stat-cha">CHA</label><input type="number" id="stat-cha"
-                                value="10"><span class="modifier" id="mod-cha">+0</span></div>
+                                value="10" readonly><span class="modifier" id="mod-cha">+0</span></div>
                     </div>
                     
                     <h3 data-i18n="char-skills">ทักษะ (Skills)</h3>
                     <div class="skills-section">
-                        <textarea id="char-skills" class="char-input" rows="3" placeholder="เช่น Athletics, Stealth, Perception..." style="width: 100%; resize: vertical; margin-bottom: 10px;"></textarea>
+                        <textarea id="char-skills" class="char-input" rows="3" placeholder="เช่น Athletics, Stealth, Perception..." style="width: 100%; resize: vertical; margin-bottom: 10px;" readonly></textarea>
                     </div>
 
                     <h3 data-i18n="char-inventory">กระเป๋า (Inventory)</h3>
                     <div class="inventory-section">
-                        <textarea id="char-inventory" class="char-input" rows="4" placeholder="เช่น ดาบสั้น, เชือก, น้ำยาฟื้นพลัง..." style="width: 100%; resize: vertical; margin-bottom: 10px;"></textarea>
+                        <textarea id="char-inventory" class="char-input" rows="4" placeholder="เช่น ดาบสั้น, เชือก, น้ำยาฟื้นพลัง..." style="width: 100%; resize: vertical; margin-bottom: 10px;" readonly></textarea>
                     </div>
 
                     <div style="display:flex; gap:10px; margin-top:20px;">
-                        <button id="btn-save-char" class="btn-primary">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                                <polyline points="17 21 17 13 7 13 7 21" />
-                                <polyline points="7 3 7 8 15 8" />
-                            </svg>
-                            <span data-i18n="btn-save">บันทึก</span>
-                        </button>
                         <button id="btn-char-ai-opt" class="btn-secondary">
                             <span data-i18n="btn-ai-opt">AI Optimize</span>
                         </button>
@@ -440,6 +431,14 @@
                     </svg>
                     <span data-i18n="btn-save">บันทึก</span>
                 </button>
+                <button id="btn-open-debug" class="btn-secondary" style="margin-top:20px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="4 7 4 4 20 4 20 7" />
+                        <line x1="9" y1="20" x2="15" y2="20" />
+                        <line x1="12" y1="4" x2="12" y2="20" />
+                    </svg>
+                    <span data-i18n="btn-debug">Debug Screen</span>
+                </button>
                 <div class="settings-card danger" style="margin-top:30px;">
                     <button id="btn-reset" class="btn-danger">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -507,6 +506,19 @@
             <div class="modal-body" id="ai-opt-content">
                 <!-- AI content here -->
             </div>
+        </div>
+    </div>
+
+    <!-- Debug Modal -->
+    <div id="debug-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Debug Info</h3>
+                <button id="btn-close-debug" class="btn-close">×</button>
+            </div>
+            <div class="modal-body" id="debug-content" style="font-family: monospace; white-space: pre-wrap; font-size: 13px; color: #0f0; background: #000; padding: 15px; border-radius: 8px; margin-top: 10px; word-break: break-all;">
+            </div>
+            <button id="btn-refresh-debug" class="btn-secondary" style="margin-top: 15px; width: 100%;">Refresh</button>
         </div>
     </div>
 

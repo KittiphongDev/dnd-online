@@ -2,7 +2,7 @@ const translations = {
     en: {
         'nav-home': 'Home',
         'nav-story': 'Story',
-        'nav-character': 'Character',
+        'nav-character': 'Status',
         'nav-dice': 'Dice',
         'nav-settings': 'Settings',
         'app-title': 'D&D',
@@ -91,12 +91,13 @@ Suggest improvements for stats allocation, recommend feats or spells, and give p
         'stat-roll': '4d6 Drop Lowest',
         'stat-pointbuy': 'Point Buy',
         'btn-ai-opt': 'Ask AI to Optimize',
-        'ai-opt-title': 'AI Character Optimizer'
+        'ai-opt-title': 'AI Character Optimizer',
+        'btn-debug': 'Debug Screen'
     },
     th: {
         'nav-home': 'หน้าหลัก',
         'nav-story': 'เนื้อเรื่อง',
-        'nav-character': 'ตัวละคร',
+        'nav-character': 'สถานะ',
         'nav-dice': 'ทอยลูกเต๋า',
         'nav-settings': 'ตั้งค่า',
         'app-title': 'D&D',
@@ -185,7 +186,8 @@ Suggest improvements for stats allocation, recommend feats or spells, and give p
         'stat-roll': 'ทอย 4d6 ทิ้งค่าน้อยสุด',
         'stat-pointbuy': 'ซื้อแต้ม',
         'btn-ai-opt': 'ให้ AI ช่วยปรับแต่ง',
-        'ai-opt-title': 'ผู้ช่วย AI ปรับแต่งตัวละคร'
+        'ai-opt-title': 'ผู้ช่วย AI ปรับแต่งตัวละคร',
+        'btn-debug': 'หน้าต่าง Debug'
     }
 };
 

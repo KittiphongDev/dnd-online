@@ -613,31 +613,34 @@ document.addEventListener('DOMContentLoaded', () => {
         openAiOptimizer(character.data);
     });
 
-    // === CHARACTER SAVE ===
-    document.getElementById('btn-save-char').addEventListener('click', () => {
-        const data = {
-            name: document.getElementById('char-name').value,
-            race: document.getElementById('char-race').value,
-            class: document.getElementById('char-class').value,
-            background: document.getElementById('char-bg').value,
-            alignment: document.getElementById('char-align').value,
-            level: parseInt(document.getElementById('char-level').value) || 1,
-            hp: parseInt(document.getElementById('char-hp').value) || 10,
-            stats: {
-                str: parseInt(document.getElementById('stat-str').value) || 10,
-                dex: parseInt(document.getElementById('stat-dex').value) || 10,
-                con: parseInt(document.getElementById('stat-con').value) || 10,
-                int: parseInt(document.getElementById('stat-int').value) || 10,
-                wis: parseInt(document.getElementById('stat-wis').value) || 10,
-                cha: parseInt(document.getElementById('stat-cha').value) || 10
-            },
-            skills: document.getElementById('char-skills').value,
-            inventory: document.getElementById('char-inventory').value
-        };
-        character.save(data);
-        gameState.syncFromCharacter(data);
-        updateHomeScreen();
-        showToast(i18n.currentLang === 'en' ? 'Character saved!' : 'บันทึกตัวละครแล้ว!');
+    // === DEBUG MODAL ===
+    const debugModal = document.getElementById('debug-modal');
+    const debugContent = document.getElementById('debug-content');
+    
+    function updateDebugInfo() {
+        const info = [
+            `window.innerHeight: ${window.innerHeight}`,
+            `window.innerWidth: ${window.innerWidth}`,
+            `document.documentElement.clientHeight: ${document.documentElement.clientHeight}`,
+            `screen.height: ${screen.height}`,
+            `safe-area-inset-top: ${getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-top)')}`,
+            `safe-area-inset-bottom: ${getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-bottom)')}`,
+            `navigator.userAgent: ${navigator.userAgent}`
+        ].join('\n');
+        if(debugContent) debugContent.textContent = info;
+    }
+
+    document.getElementById('btn-open-debug')?.addEventListener('click', () => {
+        updateDebugInfo();
+        debugModal?.classList.add('active');
+    });
+
+    document.getElementById('btn-close-debug')?.addEventListener('click', () => {
+        debugModal?.classList.remove('active');
+    });
+
+    document.getElementById('btn-refresh-debug')?.addEventListener('click', () => {
+        updateDebugInfo();
     });
 
     // === SETTINGS ===
