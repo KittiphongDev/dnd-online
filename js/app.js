@@ -618,13 +618,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const debugContent = document.getElementById('debug-content');
     
     function updateDebugInfo() {
+        const div = document.createElement('div');
+        div.style.padding = 'env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0';
+        div.style.position = 'absolute';
+        div.style.visibility = 'hidden';
+        document.body.appendChild(div);
+        const style = getComputedStyle(div);
+        const sat = style.paddingTop;
+        const sab = style.paddingBottom;
+        document.body.removeChild(div);
+
         const info = [
             `window.innerHeight: ${window.innerHeight}`,
             `window.innerWidth: ${window.innerWidth}`,
             `document.documentElement.clientHeight: ${document.documentElement.clientHeight}`,
             `screen.height: ${screen.height}`,
-            `safe-area-inset-top: ${getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-top)')}`,
-            `safe-area-inset-bottom: ${getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-bottom)')}`,
+            `safe-area-inset-top: ${sat}`,
+            `safe-area-inset-bottom: ${sab}`,
             `navigator.userAgent: ${navigator.userAgent}`
         ].join('\n');
         if(debugContent) debugContent.textContent = info;
